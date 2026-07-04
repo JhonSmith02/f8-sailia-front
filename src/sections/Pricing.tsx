@@ -1,52 +1,80 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 
-// 1. ESTRUCTURA DE DATOS PARA LOS PLANES
-// Usamos el contexto de tu SaaS B2B para que el texto tenga sentido real.
 const pricingPlans = [
     {
         name: 'Piloto',
-        description: 'Ideal para independientes o negocios pequeños dando su primer paso en IA.',
+        description: 'Pensado para pequeños negocios que quieren dejar de perder clientes por no responder.',
         price: '149',
         features: [
-            '1 Agente de IA',
-            'Hasta 500 chats / mes',
-            'Integración en sitio web',
-            'Entrenamiento con 5 PDFs',
-            'Soporte por email'
+            '1 Empleado digital',
+            'Atención automática por WhatsApp 24/7',
+            'Respuestas basadas en la información de tu empresa',
+            'Respuestas a mensajes de texto y audios',
+            'Preguntas frecuentes ilimitadas',
+            'Consulta de precios',
+            'Envío de imágenes',
+            'Escalamiento a un asesor cuando sea necesario',
+            'Estadísticas de conversaciones',
+            'WhatsApp',
+            'Dashboard básico para supervisa en tiempo real el rendimiento de tu empleado digital',
+            'Soporte',
+            'Actualización periódica de la información'
         ],
         buttonText: 'EMPEZAR PILOTO',
-        glowColor: 'from-emerald-500/20', // Resplandor verde
+        accent: '#2E8F8A',       // verde azulado (teal) sobrio
+        accentSoft: 'rgba(46, 143, 138, 0.12)',
         isPopular: false,
     },
     {
-        name: 'Agencia',
-        description: 'Construido para agencias y clínicas que escalan su atención en WhatsApp.',
+        name: 'Premium',
+        description: 'Construido para agencias y clínicas y negocios que escalan su atención en WhatsApp.',
         price: '299',
         features: [
             'Todo lo del plan Piloto',
-            'Integración WhatsApp Cloud API',
-            'Chats y cotizaciones ilimitadas',
-            'Panel de métricas (Dashboard)',
+            'Cotizaciones automáticas',
+            'Calificación de clientes (Lead Scoring)',
+            'Consulta de disponibilidad',
+            'Agenda de citas',
+            'Consulta del calendario',
+            'Cierre automático de ventas cuando el flujo lo permita',
+            'Seguimiento automático a clientes',
+            'Recordatorios automáticos',
+            'Integración con CRM',
+            'Dashboard avanzado para supervisa en tiempo real el rendimiento de tu empleado digital',
+            'Integración en WhatsApp, Instagram y Web',
             'Soporte prioritario 24/7'
         ],
-        buttonText: 'OBTENER AGENCIA',
-        glowColor: 'from-purple-500/20', // Resplandor morado (Destacado)
+        buttonText: 'OBTENER EMPLEADO DIGITAL',
+        accent: '#1E5FBF',       // azul principal (el mismo del CTA del Hero)
+        accentSoft: 'rgba(30, 95, 191, 0.14)',
         isPopular: true,
     },
     {
         name: 'Enterprise',
-        description: 'Perfecto para grandes operadores, hoteles y automatizaciones a medida.',
-        price: 'Custom',
+        description: 'Diseñado para empresas que necesitan un empleado digital adaptado completamente a sus procesos internos.',
+        price: 'Cotización',
         features: [
-            'Todo lo del plan Agencia',
+            'Integraciones con sistemas existentes',
+            'ERP',
+            'APIs privadas.',
+            'Dashboards exclusivos',
+            'KPIs personalizados',
+            'Automatizaciones a medida',
+            'Flujos comerciales específicos',
+            'Múltiples sedes',
+            'Múltiples empleados digitales',
+            'Soporte prioritario',
+            'nfraestructura dedicada (si el cliente la requiere)',
+            'Desarrollo de nuevas funcionalidades',
             'Múltiples agentes conectados',
             'Acceso a API para integraciones',
             'Manejo de permisos multicuenta',
             'Asesor de cuenta dedicado'
         ],
         buttonText: 'CONTACTAR VENTAS',
-        glowColor: 'from-orange-500/20', // Resplandor naranja cálido
+        accent: '#B8895A',       // bronce cálido, toque "old money" muy medido
+        accentSoft: 'rgba(184, 137, 90, 0.12)',
         isPopular: false,
     }
 ];
@@ -55,35 +83,49 @@ export const Pricing = () => {
     const [isYearly, setIsYearly] = useState(true);
 
     return (
-        // El fondo base es tu negro absoluto, y añadimos el grid sutil con CSS puro en el background
+        // Fondo hielo/plata, coherente con el Hero. La grilla sutil ahora es
+        // en tinta azul marino sobre claro en vez de blanco sobre negro.
         <section
             id="precios"
-            className="relative w-full py-24 px-4 md:px-8 bg-[#020205]"
+            className="relative w-full py-24 px-4 md:px-8"
             style={{
-                backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)`,
+                background: `
+                    radial-gradient(ellipse 70% 60% at 100% 0%, rgba(190, 210, 230, 0.35) 0%, transparent 60%),
+                    radial-gradient(ellipse 60% 60% at 0% 100%, rgba(180, 200, 220, 0.30) 0%, transparent 65%),
+                    #F4F7FA
+                `,
+                backgroundImage: `linear-gradient(to right, rgba(20,33,61,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,33,61,0.045) 1px, transparent 1px)`,
                 backgroundSize: '40px 40px'
             }}
         >
             {/* Cabecera de la sección */}
             <div className="max-w-7xl mx-auto flex flex-col items-center mb-16 relative z-10">
-                <h2 className="text-4xl md:text-5xl font-bold text-slate-100 font-serif tracking-tight mb-4 text-center">
+                <h2 className="text-4xl md:text-5xl font-bold text-[#14213D] font-serif tracking-tight mb-4 text-center">
                     Tu plan, a tu medida
                 </h2>
-                <p className="text-slate-400 text-center max-w-2xl mb-10 text-sm md:text-base">
+                <p className="text-[#5B6B80] text-center max-w-2xl mb-10 text-sm md:text-base">
                     Gestiona, automatiza y escala tu atención al cliente con una infraestructura de IA diseñada para las necesidades reales de tu empresa.
                 </p>
 
                 {/* Toggle Mensual / Anual */}
-                <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1 backdrop-blur-md">
+                <div
+                    className="flex items-center rounded-full p-1"
+                    style={{
+                        background: 'rgba(255, 255, 255, 0.55)',
+                        border: '1px solid rgba(150, 175, 200, 0.35)',
+                        backdropFilter: 'blur(16px)',
+                        WebkitBackdropFilter: 'blur(16px)',
+                    }}
+                >
                     <button
                         onClick={() => setIsYearly(true)}
-                        className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isYearly ? 'bg-white/10 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isYearly ? 'bg-white text-[#14213D] shadow-sm' : 'text-[#7A8699] hover:text-[#4A5A72]'}`}
                     >
                         Anual
                     </button>
                     <button
                         onClick={() => setIsYearly(false)}
-                        className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${!isYearly ? 'bg-white/10 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${!isYearly ? 'bg-white text-[#14213D] shadow-sm' : 'text-[#7A8699] hover:text-[#4A5A72]'}`}
                     >
                         Mensual
                     </button>
@@ -99,33 +141,49 @@ export const Pricing = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: index * 0.1 }}
                         key={plan.name}
-                        className={`relative flex flex-col h-full bg-[#0a0a0c]/80 backdrop-blur-xl rounded-3xl p-8 border overflow-hidden transition-all duration-300 hover:-translate-y-1 ${plan.isPopular
-                                ? 'border-purple-500/40 shadow-[0_0_40px_rgba(168,85,247,0.1)]'
-                                : 'border-white/10 hover:border-white/20'
-                            }`}
+                        className="relative flex flex-col h-full rounded-3xl p-8 border overflow-hidden transition-all duration-300 hover:-translate-y-1"
+                        style={{
+                            background: 'rgba(255, 255, 255, 0.6)',
+                            backdropFilter: 'blur(24px)',
+                            WebkitBackdropFilter: 'blur(24px)',
+                            borderColor: plan.isPopular ? 'rgba(30, 95, 191, 0.35)' : 'rgba(150, 175, 200, 0.30)',
+                            boxShadow: plan.isPopular
+                                ? '0 0 40px rgba(30, 95, 191, 0.12), 0 12px 40px rgba(20, 33, 61, 0.06)'
+                                : '0 12px 32px rgba(20, 33, 61, 0.05)',
+                        }}
                     >
-                        {/* El Resplandor interior inferior (Inner Glow) */}
-                        <div className={`absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t ${plan.glowColor} to-transparent opacity-40 pointer-events-none`}></div>
+                        {/* El resplandor interior inferior, con el acento propio del plan */}
+                        <div
+                            className="absolute bottom-0 left-0 right-0 h-1/2 pointer-events-none"
+                            style={{ background: `linear-gradient(to top, ${plan.accentSoft} 0%, transparent 100%)` }}
+                        ></div>
 
                         {/* Badge de "Mejor opción" */}
                         {plan.isPopular && (
-                            <div className="absolute top-6 right-6 bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">
-                                BEST CHOICE
+                            <div
+                                className="absolute top-6 right-6 text-xs font-bold px-3 py-1 rounded-full"
+                                style={{
+                                    color: plan.accent,
+                                    background: plan.accentSoft,
+                                    border: `1px solid ${plan.accent}33`,
+                                }}
+                            >
+                                MEJOR OPCIÓN
                             </div>
                         )}
 
                         {/* Contenido Superior */}
                         <div className="relative z-10 mb-8">
-                            <h3 className="text-xl font-semibold text-slate-100 mb-2">{plan.name}</h3>
-                            <p className="text-slate-400 text-sm h-10">{plan.description}</p>
+                            <h3 className="text-xl font-semibold text-[#14213D] mb-2">{plan.name}</h3>
+                            <p className="text-[#6B7688] text-sm h-10">{plan.description}</p>
                         </div>
 
                         {/* Lista de Features */}
                         <div className="relative z-10 flex-1 mb-8">
-                            <ul className="space-y-4 text-sm text-slate-300">
+                            <ul className="space-y-4 text-sm text-[#3F4A5C]">
                                 {plan.features.map((feature, i) => (
                                     <li key={i} className="flex items-start gap-3">
-                                        <svg className="w-5 h-5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg className="w-5 h-5 shrink-0" style={{ color: plan.accent }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                         </svg>
                                         <span>{feature}</span>
@@ -135,31 +193,43 @@ export const Pricing = () => {
                         </div>
 
                         {/* Precio y Botón (Abajo) */}
-                        <div className="relative z-10 mt-auto border-t border-white/10 pt-6">
+                        <div className="relative z-10 mt-auto border-t pt-6" style={{ borderColor: 'rgba(150, 175, 200, 0.30)' }}>
                             <div className="flex items-baseline gap-2 mb-6">
-                                {plan.price !== 'Custom' ? (
+                                {plan.price !== 'Cotización' ? (
                                     <>
-                                        <span className="text-4xl font-bold text-white">${plan.price}</span>
-                                        <span className="text-slate-500 text-sm">/ {isYearly ? 'mes' : 'mes'}</span>
+                                        <span className="text-4xl font-bold text-[#14213D]">${plan.price}</span>
+                                        <span className="text-[#8894A3] text-sm">/ mes</span>
                                     </>
                                 ) : (
-                                    <span className="text-3xl font-bold text-white">Custom pricing</span>
+                                    <span className="text-3xl font-bold text-[#14213D]">Cotización a medida</span>
                                 )}
                             </div>
 
-                            {plan.isPopular && isYearly && plan.price !== 'Custom' && (
-                                <p className="text-emerald-400 text-xs font-medium mb-4 text-right">Facturado anualmente</p>
+                            {plan.isPopular && isYearly && plan.price !== 'Cotización' && (
+                                <p className="text-xs font-medium mb-4 text-right" style={{ color: plan.accent }}>Facturado anualmente</p>
                             )}
 
-                            <button className={`w-full py-3 rounded-xl font-bold text-sm tracking-wide transition-all ${plan.isPopular
-                                    ? 'bg-slate-100 text-slate-950 hover:bg-white shadow-[0_0_20px_rgba(255,255,255,0.2)]'
-                                    : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 hover:text-white'
-                                }`}>
+                            <button
+                                className="w-full py-3 rounded-xl font-bold text-sm tracking-wide transition-all"
+                                style={
+                                    plan.isPopular
+                                        ? {
+                                            background: 'linear-gradient(135deg, #1E5FBF 0%, #2E7DE1 100%)',
+                                            color: '#FFFFFF',
+                                            boxShadow: '0 0 20px rgba(30, 95, 191, 0.25)',
+                                        }
+                                        : {
+                                            background: 'rgba(150, 175, 200, 0.10)',
+                                            color: '#3F4A5C',
+                                            border: '1px solid rgba(150, 175, 200, 0.30)',
+                                        }
+                                }
+                            >
                                 {plan.buttonText}
                             </button>
 
-                            {plan.price !== 'Custom' && (
-                                <p className="text-center text-xs text-slate-500 mt-4">7 días de prueba gratis</p>
+                            {plan.price !== 'Cotización' && (
+                                <p className="text-center text-xs text-[#8894A3] mt-4">7 días de prueba gratis</p>
                             )}
                         </div>
                     </motion.div>
