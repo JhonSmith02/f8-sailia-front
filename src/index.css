@@ -1,1 +1,275 @@
 @import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   DESIGN TOKENS — Tailwind v4 @theme
+   ───────────────────────────────────────────────────────────── */
+@theme {
+    /* Paleta base */
+    --color-ice: #F4F7FA;
+    --color-ice-50: #FAFBFD;
+    --color-ink: #14213D;
+    --color-ink-secondary: #4A5A72;
+    --color-ink-tertiary: #5B6B80;
+    --color-ink-muted: #7A8699;
+    --color-ink-faint: #8894A3;
+
+    /* Marca */
+    --color-brand: #1E5FBF;
+    --color-brand-light: #2E7DE1;
+    --color-brand-silver: #6FA8DC;
+    --color-brand-pale: #C7D3DE;
+
+    /* Acentos */
+    --color-accent-teal: #2E8F8A;
+    --color-accent-bronze: #B8895A;
+    --color-accent-indigo: #3D4F91;
+
+    /* Tipografía */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+
+    /* Animaciones */
+    --animate-float-slow: float-slow 20s ease-in-out infinite;
+    --animate-float-slower: float-slow 28s ease-in-out infinite;
+    --animate-float-medium: float-medium 14s ease-in-out infinite;
+    --animate-shimmer: shimmer 4s ease-in-out infinite;
+    --animate-pulse-glow: pulse-glow 6s ease-in-out infinite;
+    --animate-drift: drift 24s ease-in-out infinite;
+    --animate-mesh: mesh 20s ease-in-out infinite;
+    --animate-orb-a: orb-a 26s ease-in-out infinite;
+    --animate-orb-b: orb-b 22s ease-in-out infinite;
+    --animate-orb-c: orb-c 30s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BASE — fondo del documento
+   ───────────────────────────────────────────────────────────── */
+html {
+    background-color: #F4F7FA;
+}
+
+body {
+    margin: 0;
+    background-color: transparent;
+}
+
+::selection {
+    background: rgba(30, 95, 191, 0.18);
+    color: #14213D;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   KEYFRAMES
+   ───────────────────────────────────────────────────────────── */
+@keyframes float-slow {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25%      { transform: translate(4%, -5%) scale(1.08); }
+    50%      { transform: translate(-3%, 4%) scale(0.94); }
+    75%      { transform: translate(-4%, -3%) scale(1.04); }
+}
+
+@keyframes float-medium {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(-5%, 4%) scale(1.06); }
+    66%      { transform: translate(4%, -4%) scale(0.96); }
+}
+
+@keyframes shimmer {
+    0%   { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50%      { opacity: 0.65; transform: scale(1.1); }
+}
+
+@keyframes drift {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50%      { transform: translate(2%, -3%) rotate(3deg); }
+}
+
+@keyframes mesh {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    33%      { transform: translate(5%, -8%) rotate(60deg) scale(1.1); }
+    66%      { transform: translate(-8%, 5%) rotate(-40deg) scale(0.95); }
+}
+
+/* Onda suave para los 3 puntos del typing indicator */
+@keyframes typing-wave {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0) scale(0.85); }
+    30%           { opacity: 1;   transform: translateY(-3px) scale(1); }
+}
+
+/* Entrada плавнa para los mensajes */
+@keyframes msg-pop-in {
+    0%   { opacity: 0; transform: translateY(8px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Trayectorias únicas para cada orbe global */
+@keyframes orb-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25%      { transform: translate(15vw, 10vh) scale(1.15); }
+    50%      { transform: translate(5vw, 25vh) scale(0.9); }
+    75%      { transform: translate(-10vw, 12vh) scale(1.1); }
+}
+
+@keyframes orb-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(-12vw, -8vh) scale(1.2); }
+    66%      { transform: translate(8vw, 15vh) scale(0.85); }
+}
+
+@keyframes orb-c {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    20%      { transform: translate(-8vw, -12vh) scale(1.1); }
+    40%      { transform: translate(10vw, -5vh) scale(0.95); }
+    60%      { transform: translate(15vw, 10vh) scale(1.15); }
+    80%      { transform: translate(-5vw, 8vh) scale(0.9); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   UTILITIES — Liquid Glass de Apple
+   ───────────────────────────────────────────────────────────── */
+@layer utilities {
+    .liquid-glass {
+        background: rgba(255, 255, 255, 0.42);
+        backdrop-filter: blur(20px) saturate(180%) brightness(1.02);
+        -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.02);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow:
+            inset 0 1px 1.5px rgba(255, 255, 255, 0.7),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.15),
+            0 8px 32px rgba(20, 33, 61, 0.06),
+            0 2px 8px rgba(20, 33, 61, 0.04);
+    }
+
+    .liquid-glass-strong {
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+        -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow:
+            inset 0 1.5px 2px rgba(255, 255, 255, 0.8),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+            0 12px 48px rgba(20, 33, 61, 0.08),
+            0 2px 12px rgba(20, 33, 61, 0.04);
+    }
+
+    .liquid-glass-edge {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(255, 255, 255, 0.1) 35%,
+            rgba(255, 255, 255, 0.04) 65%,
+            rgba(255, 255, 255, 0.5) 100%
+        );
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+                mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    .glass-gloss-top {
+        position: absolute;
+        top: 0;
+        left: 12%;
+        right: 12%;
+        height: 1.5px;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.95),
+            rgba(255, 255, 255, 0.6),
+            transparent
+        );
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .glass-shimmer {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(
+            105deg,
+            transparent 35%,
+            rgba(255, 255, 255, 0.25) 48%,
+            rgba(255, 255, 255, 0.45) 50%,
+            rgba(255, 255, 255, 0.25) 52%,
+            transparent 65%
+        );
+        background-size: 300% 100%;
+        pointer-events: none;
+    }
+
+    /*
+     * GLASS ORB — orbe líquido ambiental (VUESIBLE)
+     * Más saturado, menos blur para que sea claramente visible.
+     */
+    .glass-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.7;
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    /* Grano fino sutil para realismo del cristal */
+    .glass-grain {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        opacity: 0.025;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Cursor glow que sigue el mouse — efecto de refracción interactiva */
+    .cursor-glow {
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(110, 168, 220, 0.15) 0%, transparent 60%);
+        pointer-events: none;
+        z-index: 0;
+        transform: translate(-50%, -50%);
+        filter: blur(40px);
+        will-change: left, top;
+    }
+
+    .no-scrollbar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /*
+     * TYPING DOT — punto de typing con onda suave
+     * Tres puntos con delays escalonados en el JSX.
+     */
+    .typing-dot {
+        animation: typing-wave 1.4s ease-in-out infinite;
+        will-change: transform, opacity;
+    }
+
+    /*
+     * MESSAGE EDGE FADE — máscara de borde superior
+     * Los mensajes que salen del área visible se desvanecen suavemente
+     * en vez de cortarse bruscamente. Elimina la sensación de salto.
+     */
+    .message-edge-fade-top {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 26px);
+        mask-image: linear-gradient(to bottom, transparent 0px, black 26px);
+    }
+}

@@ -136,34 +136,41 @@ export const Hero = () => {
 
     return (
         <section
-            className="w-full min-h-screen text-[#14213D] flex items-center justify-center py-20 px-4 md:px-8 transition-colors duration-500"
-            style={{
-                background: `
-                    radial-gradient(ellipse 70% 60% at 0% 0%, rgba(190, 210, 230, 0.45) 0%, transparent 60%),
-                    radial-gradient(ellipse 80% 70% at 50% 12%, rgba(210, 225, 240, 0.55) 0%, rgba(225, 235, 245, 0.30) 40%, transparent 75%),
-                    radial-gradient(ellipse 55% 55% at 95% 85%, rgba(180, 200, 220, 0.35) 0%, transparent 70%),
-                    #F4F7FA
-                `,
-            }}
+            className="relative w-full min-h-screen text-ink flex items-center justify-center py-24 px-4 md:px-8 overflow-hidden"
         >
-            <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            {/* Orbes líquidos locales del Hero — z-index:0 para visibilidad */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
+                <div
+                    className="glass-orb animate-float-medium"
+                    style={{
+                        width: '32vw', height: '38vh',
+                        top: '5%', left: '55%',
+                        background: 'radial-gradient(circle, rgba(30,95,191,0.35) 0%, transparent 65%)',
+                    }}
+                />
+                <div
+                    className="glass-orb animate-float-slow"
+                    style={{
+                        width: '26vw', height: '32vh',
+                        bottom: '10%', left: '5%',
+                        background: 'radial-gradient(circle, rgba(199,211,222,0.55) 0%, transparent 65%)',
+                        animationDelay: '4s',
+                    }}
+                />
+            </div>
 
-                {/* COLUMNA IZQUIERDA: UI del Chat, Botón y Texto secundario */}
+            <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center relative" style={{ zIndex: 1 }}>
+
+                {/* COLUMNA IZQUIERDA: UI del Chat */}
                 <div className="flex flex-col items-center lg:items-start w-full max-w-md mx-auto lg:mx-0">
 
-                    {/* CELULAR UI — GLASSMORPHISM AZUL/PLATA */}
-                    <div
-                        className="w-full h-[450px] rounded-[2.5rem] p-4 md:p-6 border relative flex flex-col mb-8 overflow-hidden"
-                        style={{
-                            background: 'rgba(255, 255, 255, 0.55)',
-                            backdropFilter: 'blur(30px)',
-                            WebkitBackdropFilter: 'blur(30px)',
-                            borderColor: 'rgba(150, 175, 200, 0.35)',
-                            boxShadow: '0 1px 2px rgba(20,33,61,0.04), 0 12px 40px rgba(20, 33, 61, 0.08), 0 1px 0 rgba(255,255,255,0.8) inset'
-                        }}
-                    >
+                    {/* CELULAR UI — LIQUID GLASS */}
+                    <div className="liquid-glass-strong relative w-full h-[450px] rounded-[2.5rem] p-4 md:p-6 flex flex-col mb-8 overflow-hidden">
+                        <span className="liquid-glass-edge rounded-[2.5rem]" />
+                        <span className="glass-gloss-top rounded-[2.5rem]" />
+
                         {/* Cabecera del Chat */}
-                        <div className="flex items-center gap-3 border-b border-[#9BB3CC]/30 pb-4 mb-4 shrink-0">
+                        <div className="flex items-center gap-3 border-b border-[#9BB3CC]/25 pb-4 mb-4 shrink-0 relative z-10">
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={`${activeScenario.id}-avatar`}
@@ -171,7 +178,7 @@ export const Hero = () => {
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.85 }}
                                     transition={{ duration: 0.35 }}
-                                    className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-sm shrink-0"
+                                    className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-md shrink-0"
                                     style={{ background: platformTokens.headerGradient }}
                                 >
                                     {platformTokens.icon}
@@ -184,7 +191,7 @@ export const Hero = () => {
                                         initial={{ opacity: 0, y: -10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="text-sm font-semibold text-[#14213D] tracking-wide"
+                                        className="text-sm font-semibold text-ink tracking-wide"
                                     >
                                         Sailia AI · {activeScenario.businessName}
                                     </motion.h2>
@@ -206,25 +213,38 @@ export const Hero = () => {
                                 className="ml-auto text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full"
                                 style={{
                                     color: '#4A6785',
-                                    background: 'rgba(150, 175, 200, 0.16)',
-                                    border: '1px solid rgba(150, 175, 200, 0.35)',
+                                    background: 'rgba(150, 175, 200, 0.14)',
+                                    border: '1px solid rgba(150, 175, 200, 0.30)',
                                 }}
                             >
                                 {isWhatsapp ? 'WhatsApp' : 'Instagram'}
                             </span>
                         </div>
 
-                        {/* Zona de Mensajes */}
-                        <div className="flex flex-col gap-3 flex-1 justify-end pb-2 overflow-y-auto no-scrollbar">
-                            <AnimatePresence initial={false}>
-                                {visibleMessages.map((msg) => {
+                        {/* Zona de Mensajes — overflow-hidden + mask + layout para scroll fluido sin barra */}
+                        <div className="relative z-10 flex flex-col gap-2.5 justify-end overflow-hidden flex-1 pb-3 message-edge-fade-top">
+                            <AnimatePresence mode="popLayout" initial={false}>
+                                {visibleMessages.map((msg, i) => {
                                     const isAssistant = msg.role === 'assistant';
+                                    const mm = 41 + i;
+                                    const timeLabel = mm < 60 ? `9:${String(mm).padStart(2, '0')}` : `10:${String(mm - 60).padStart(2, '0')}`;
                                     return (
                                         <motion.div
                                             key={`${currentScenarioIndex}-${msg.id}`}
-                                            initial={{ opacity: 0, y: 15, scale: 0.95 }}
-                                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                                            transition={{ duration: 0.3, ease: "easeOut" }}
+                                            layout
+                                            initial={{
+                                                opacity: 0,
+                                                y: 10,
+                                                x: isAssistant ? -14 : 14,
+                                                scale: 0.94,
+                                            }}
+                                            animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.88, transition: { duration: 0.2 } }}
+                                            transition={{
+                                                layout: { type: 'spring', stiffness: 280, damping: 26, mass: 0.7 },
+                                                duration: 0.45,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
                                             className={`flex w-full flex-col ${isAssistant ? 'items-start' : 'items-end'}`}
                                         >
                                             <div
@@ -233,8 +253,9 @@ export const Hero = () => {
                                                     : 'rounded-tr-none'
                                                 }`}
                                                 style={isAssistant ? {
-                                                    background: 'rgba(255, 255, 255, 0.9)',
-                                                    border: '1px solid rgba(150, 175, 200, 0.30)'
+                                                    background: 'rgba(255, 255, 255, 0.88)',
+                                                    backdropFilter: 'blur(8px)',
+                                                    border: '1px solid rgba(150, 175, 200, 0.25)'
                                                 } : {
                                                     background: platformTokens.sentBubble,
                                                     border: `1px solid ${platformTokens.sentBorder}`,
@@ -243,32 +264,40 @@ export const Hero = () => {
                                             >
                                                 {msg.text}
                                             </div>
-                                            {!isAssistant && isWhatsapp && (
-                                                <div className="flex items-center gap-1 mt-1 mr-1">
-                                                    <DoubleCheck color="#53BDEB" />
-                                                </div>
-                                            )}
+                                            {/* Timestamp + ticks (WhatsApp) */}
+                                            <div className="flex items-center gap-1 mt-1 mr-1 select-none">
+                                                <span className="text-[10px] text-[#8894A3] font-medium">{timeLabel}</span>
+                                                {!isAssistant && isWhatsapp && <DoubleCheck color="#53BDEB" />}
+                                            </div>
                                         </motion.div>
                                     );
                                 })}
 
+                                {/* Typing indicator — onda suave */}
                                 {isTyping && (
                                     <motion.div
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, scale: 0.9 }}
+                                        layout
+                                        initial={{ opacity: 0, y: 10, x: -14, scale: 0.9 }}
+                                        animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.2 } }}
+                                        transition={{
+                                            layout: { type: 'spring', stiffness: 280, damping: 26, mass: 0.7 },
+                                            duration: 0.35,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
                                         className="flex w-full justify-start"
                                     >
                                         <div
-                                            className="rounded-2xl rounded-tl-none px-4 py-3 shadow-sm flex gap-1 items-center"
+                                            className="rounded-2xl rounded-tl-none px-4 py-3 shadow-sm flex gap-1.5 items-center"
                                             style={{
-                                                background: 'rgba(255, 255, 255, 0.9)',
-                                                border: '1px solid rgba(150, 175, 200, 0.30)'
+                                                background: 'rgba(255, 255, 255, 0.88)',
+                                                backdropFilter: 'blur(8px)',
+                                                border: '1px solid rgba(150, 175, 200, 0.25)'
                                             }}
                                         >
-                                            <span className="w-2 h-2 rounded-full animate-bounce" style={{ animationDelay: '0ms', background: platformTokens.dotColor }}></span>
-                                            <span className="w-2 h-2 rounded-full animate-bounce" style={{ animationDelay: '150ms', background: platformTokens.dotColor }}></span>
-                                            <span className="w-2 h-2 rounded-full animate-bounce" style={{ animationDelay: '300ms', background: platformTokens.dotColor }}></span>
+                                            <span className="typing-dot w-2 h-2 rounded-full" style={{ animationDelay: '0ms', background: platformTokens.dotColor }}></span>
+                                            <span className="typing-dot w-2 h-2 rounded-full" style={{ animationDelay: '0.2s', background: platformTokens.dotColor }}></span>
+                                            <span className="typing-dot w-2 h-2 rounded-full" style={{ animationDelay: '0.4s', background: platformTokens.dotColor }}></span>
                                         </div>
                                     </motion.div>
                                 )}
@@ -276,46 +305,64 @@ export const Hero = () => {
                         </div>
                     </div>
 
-                    {/* BOTÓN OBTENER AGENTE — AZUL APPLE */}
+                    {/* BOTÓN OBTENER AGENTE */}
                     <button
-                        className="w-full sm:w-auto font-medium px-8 py-3.5 rounded-full shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all text-base mb-6 text-center cursor-pointer"
+                        className="group relative w-full sm:w-auto font-medium px-8 py-3.5 rounded-full shadow-lg hover:shadow-2xl transform hover:scale-[1.02] active:scale-[0.98] transition-all text-base mb-6 text-center cursor-pointer overflow-hidden"
                         style={{
                             background: 'linear-gradient(135deg, #1E5FBF 0%, #2E7DE1 100%)',
                             color: '#FFFFFF',
+                            boxShadow: '0 8px 24px rgba(30, 95, 191, 0.3)',
                         }}
                     >
-                        Obtener empleado digital
+                        <span className="glass-shimmer animate-shimmer" />
+                        <span className="relative z-10">Obtener empleado digital</span>
                     </button>
 
-                    <p className="text-xs text-[#7A8699] text-center lg:text-left leading-relaxed">
+                    <p className="text-xs text-ink-muted text-center lg:text-left leading-relaxed">
                         Desarrollado con arquitectura moderna y optimizado para integraciones en la nube. Sailia es una infraestructura completa diseñada para automatizar flujos de trabajo B2B complejos.
                     </p>
                 </div>
 
                 {/* COLUMNA DERECHA: Copywriting */}
                 <div className="flex flex-col text-center lg:text-left">
-                    <h1 className="text-5xl lg:text-6xl xl:text-7xl font-bold mb-6 text-[#14213D] tracking-tight leading-[1.1]">
-                        Tu mejor <br className="hidden lg:block" />
-                        <span
-                            className="bg-clip-text text-transparent"
-                            style={{ backgroundImage: 'linear-gradient(90deg, #14213D 0%, #5B7A99 55%, #A9B8C6 100%)' }}
-                        >
-                            vendedor
-                        </span> no duerme
-                    </h1>
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <h1 className="text-5xl lg:text-6xl xl:text-7xl font-bold mb-6 text-ink tracking-tight leading-[1.05]">
+                            Tu mejor <br className="hidden lg:block" />
+                            <span
+                                className="bg-clip-text text-transparent"
+                                style={{ backgroundImage: 'linear-gradient(135deg, #14213D 0%, #1E5FBF 40%, #6FA8DC 75%, #C7D3DE 100%)' }}
+                            >
+                                vendedor
+                            </span> no duerme
+                        </h1>
+                    </motion.div>
 
-                    <h3 className="text-xl lg:text-2xl text-[#4A5A72] font-medium mb-8">
+                    <motion.h3
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="text-xl lg:text-2xl text-ink-secondary font-medium mb-8"
+                    >
                         Sailia atiende, cotiza y genera reservas automáticas desde WhatsApp e Instagram las 24 horas del día.
-                    </h3>
+                    </motion.h3>
 
-                    <div className="space-y-4 text-[#6B7688] text-base lg:text-lg leading-relaxed font-normal">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-4 text-ink-tertiary text-base lg:text-lg leading-relaxed font-normal"
+                    >
                         <p>
                             Imagina tener un equipo que conoce perfectamente tu inventario, tus reglas de negocio y tus precios. Un agente que responde al instante a las 3:00 AM un domingo, consultando tu base de datos en tiempo real para cerrar una reserva o agendar una cita sin intervención humana.
                         </p>
                         <p>
                             Nuestra tecnología lee tus documentos, se conecta a tu sistema y atiende a cada prospecto con naturalidad, sea por WhatsApp o Instagram. Evita perder clientes por demoras en la atención y concentra a tu equipo humano en tareas estratégicas de alto valor.
                         </p>
-                    </div>
+                    </motion.div>
                 </div>
 
             </div>
