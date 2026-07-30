@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
 
 export const Navbar = () => {
@@ -13,24 +14,25 @@ export const Navbar = () => {
     }, []);
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-6 px-4 pointer-events-none">
+        <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-5 px-4 pointer-events-none">
 
             <motion.nav
-                initial={{ y: -24, opacity: 0 }}
+                initial={{ y: -28, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className={`pointer-events-auto flex items-center justify-between gap-8 px-6 py-3 rounded-[2rem] transition-all duration-500 ${isScrolled ? 'liquid-glass-strong' : ''}`}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className={`pointer-events-auto relative flex items-center justify-between gap-8 px-6 py-3 rounded-full transition-all duration-500 ${isScrolled ? 'glass-panel-strong' : ''}`}
                 style={!isScrolled ? { background: 'transparent', border: '1px solid transparent' } : undefined}
             >
-                {/* Borde especular Liquid Glass (solo cuando hay scroll) */}
-                {isScrolled && <span className="liquid-glass-edge rounded-[2rem]" />}
-                {isScrolled && <span className="glass-gloss-top rounded-[2rem]" />}
+                {isScrolled && <span className="glass-gloss-top" />}
 
                 {/* LOGO */}
-                <div className="flex items-center gap-2 cursor-pointer relative z-10">
+                <Link to="/" className="flex items-center gap-2.5 cursor-pointer relative z-10 group">
                     <div
-                        className="w-9 h-9 rounded-full flex items-center justify-center shadow-lg shrink-0 overflow-hidden p-1.5 transition-transform duration-300 hover:scale-105"
-                        style={{ background: 'linear-gradient(135deg, #1E5FBF 0%, #6FA8DC 60%, #C7D3DE 130%)' }}
+                        className="relative w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden p-1.5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
+                        style={{
+                            background: 'linear-gradient(135deg, #1E5FBF 0%, #22D3EE 100%)',
+                            boxShadow: '0 0 20px rgba(34,211,238,0.4)',
+                        }}
                     >
                         <img
                             src={logoSailia}
@@ -39,27 +41,54 @@ export const Navbar = () => {
                             style={{ filter: 'brightness(0) invert(1)' }}
                         />
                     </div>
-                </div>
+                    <span className="font-display text-base font-semibold tracking-tight text-ink">
+                        Sailia
+                    </span>
+                </Link>
 
                 {/* ENLACES DESKTOP */}
-                <div className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-secondary relative z-10">
-                    <a href="#soluciones" className="hover:text-ink transition-colors duration-200">Soluciones</a>
-                    <a href="#integraciones" className="hover:text-ink transition-colors duration-200">Integraciones</a>
-                    <a href="#precios" className="hover:text-ink transition-colors duration-200">Precios</a>
+                <div className="hidden md:flex items-center gap-8 text-sm font-medium text-ink-tertiary relative z-10">
+                    {[
+                        { label: 'Soluciones', href: '#soluciones' },
+                        { label: 'Integraciones', href: '#integraciones' },
+                        { label: 'Precios', href: '#precios' },
+                    ].map((link) => (
+                        <a
+                            key={link.href}
+                            href={link.href}
+                            className="relative hover:text-ink transition-colors duration-300 group"
+                        >
+                            {link.label}
+                            <span className="absolute -bottom-1 left-0 h-px w-0 group-hover:w-full transition-all duration-300" style={{ background: 'linear-gradient(90deg, #22D3EE, #8B5CF6)', boxShadow: '0 0 8px rgba(34,211,238,0.6)' }} />
+                        </a>
+                    ))}
                 </div>
 
-                {/* BOTÓN CTA */}
-                <button className="relative group cursor-pointer z-10 hidden sm:block">
-                    <div
-                        className="absolute inset-0 rounded-full opacity-90 group-hover:opacity-100 transition-opacity duration-300 group-hover:blur-[2px] group-hover:scale-105"
-                        style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #6FA8DC 50%, #C7D3DE 100%)' }}
-                    />
-                    <div className="relative flex items-center justify-center bg-white group-hover:bg-transparent transition-all duration-300 rounded-full px-5 py-2 m-[1px] shadow-sm">
-                        <span className="text-sm font-medium text-ink group-hover:text-white tracking-wide transition-colors duration-300">
-                            Solicitar Demo
-                        </span>
-                    </div>
-                </button>
+                {/* CTA + LOGIN */}
+                <div className="hidden sm:flex items-center gap-7 z-10">
+                    <Link
+                        to="/login"
+                        className="text-sm font-medium text-ink-secondary hover:text-neon-cyan transition-colors duration-300"
+                    >
+                        Iniciar Sesión
+                    </Link>
+                    <button className="relative group cursor-pointer pointer-events-auto">
+                        {/* Glow exterior */}
+                        <div
+                            className="absolute -inset-1 rounded-full opacity-60 group-hover:opacity-100 blur-md transition-all duration-400"
+                            style={{ background: 'linear-gradient(90deg, #1E5FBF, #22D3EE, #8B5CF6)' }}
+                        />
+                        <div
+                            className="absolute inset-0 rounded-full"
+                            style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 120%)' }}
+                        />
+                        <div className="relative flex items-center justify-center bg-void group-hover:bg-transparent transition-all duration-400 rounded-full px-5 py-2 m-[1.5px]">
+                            <span className="text-sm font-semibold text-ink group-hover:text-white tracking-wide transition-colors duration-300">
+                                Solicitar Demo
+                            </span>
+                        </div>
+                    </button>
+                </div>
 
                 {/* HAMBURGER MÓVIL */}
                 <button
@@ -72,24 +101,33 @@ export const Navbar = () => {
                     <span className={`w-5 h-0.5 bg-ink rounded-full transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
                 </button>
 
-                {/* MENÚ MÓVIL DESPLEGABLELiquid Glass */}
+                {/* MENÚ MÓVIL */}
                 <AnimatePresence>
                     {menuOpen && (
                         <motion.div
-                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                            initial={{ opacity: 0, y: -12, scale: 0.96 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                            transition={{ duration: 0.25, ease: 'easeOut' }}
-                            className="absolute top-full mt-3 left-0 right-0 mx-4 liquid-glass-strong rounded-3xl p-6 flex flex-col gap-4 md:hidden"
+                            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute top-full mt-3 left-0 right-0 mx-2 glass-panel-strong rounded-3xl p-6 flex flex-col gap-5 md:hidden overflow-hidden"
                         >
-                            <span className="liquid-glass-edge rounded-3xl" />
+                            <span className="neon-edge rounded-3xl" />
                             <a href="#soluciones" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Soluciones</a>
                             <a href="#integraciones" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Integraciones</a>
                             <a href="#precios" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Precios</a>
-                            <button className="relative group cursor-pointer mt-2">
-                                <div className="absolute inset-0 rounded-full opacity-90" style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #6FA8DC 50%, #C7D3DE 100%)' }} />
-                                <div className="relative flex items-center justify-center bg-white group-hover:bg-transparent transition-colors duration-300 rounded-full px-5 py-2.5 m-[1px]">
-                                    <span className="text-sm font-medium text-ink group-hover:text-white tracking-wide transition-colors duration-300">Solicitar Demo</span>
+                            <div className="h-px w-full my-1" style={{ background: 'linear-gradient(90deg, transparent, rgba(148,178,255,0.25), transparent)' }} />
+                            <Link
+                                to="/login"
+                                onClick={() => setMenuOpen(false)}
+                                className="text-neon-cyan font-medium transition-colors text-left"
+                            >
+                                Iniciar Sesión
+                            </Link>
+                            <button className="relative group cursor-pointer mt-1 overflow-hidden rounded-full">
+                                <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 120%)' }} />
+                                <span className="glass-shimmer" />
+                                <div className="relative flex items-center justify-center rounded-full px-5 py-2.5">
+                                    <span className="text-sm font-semibold text-white tracking-wide">Solicitar Demo</span>
                                 </div>
                             </button>
                         </motion.div>

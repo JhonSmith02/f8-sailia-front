@@ -1,81 +1,146 @@
+import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
 
 export const Footer = () => {
     return (
-        <footer className="relative w-full py-16 px-4 md:px-8 mt-12 overflow-hidden">
-            {/* Orbe líquido de fondo */}
+        <footer className="relative w-full pt-24 pb-10 px-4 md:px-8 overflow-hidden">
+
+            {/* Auroras de fondo */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
                 <div
-                    className="glass-orb animate-float-slow"
+                    className="aurora animate-aurora-a"
                     style={{
-                        width: '44vw', height: '44vw',
-                        bottom: '-15%', left: '30%',
-                        background: 'radial-gradient(circle, rgba(30,95,191,0.18) 0%, transparent 65%)',
+                        width: '46vw', height: '46vw',
+                        bottom: '-25%', left: '25%',
+                        background: 'radial-gradient(circle, rgba(30,95,191,0.22) 0%, transparent 65%)',
+                    }}
+                />
+                <div
+                    className="aurora animate-aurora-c"
+                    style={{
+                        width: '26vw', height: '26vw',
+                        bottom: '-10%', right: '5%',
+                        background: 'radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 65%)',
                     }}
                 />
             </div>
 
-            <div className="max-w-6xl mx-auto relative z-10">
-                {/* Tarjeta principal Liquid Glass */}
-                <div className="liquid-glass-strong relative rounded-[2.5rem] p-10 md:p-14 overflow-hidden">
-                    <span className="liquid-glass-edge rounded-[2.5rem]" />
-                    <span className="glass-gloss-top rounded-[2.5rem]" />
+            <div className="max-w-6xl mx-auto relative" style={{ zIndex: 1 }}>
 
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 relative z-10">
-                        {/* Logo + tagline */}
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center gap-3">
-                                <div
-                                    className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg shrink-0 overflow-hidden p-1.5"
-                                    style={{ background: 'linear-gradient(135deg, #1E5FBF 0%, #6FA8DC 60%, #C7D3DE 130%)' }}
-                                >
-                                    <img
-                                        src={logoSailia}
-                                        alt="Sailia"
-                                        className="w-full h-full object-contain"
-                                        style={{ filter: 'brightness(0) invert(1)' }}
-                                    />
-                                </div>
-                                <span className="text-lg font-bold text-ink tracking-tight">Sailia</span>
-                            </div>
-                            <p className="text-ink-tertiary text-sm max-w-xs leading-relaxed">
-                                Tu mejor vendedor no duerme. Infraestructura de IA para automatizar atención al cliente las 24 horas.
-                            </p>
-                        </div>
+                {/* ── CTA FINAL ── */}
+                <motion.div
+                    initial={{ opacity: 0, y: 36 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative glass-panel-strong rounded-[2.5rem] px-8 py-16 md:py-20 mb-16 overflow-hidden text-center"
+                >
+                    <span className="beam-border rounded-[2.5rem]" />
+                    <span className="glass-gloss-top" />
+                    <span className="glass-grain rounded-[2.5rem]" />
 
-                        {/* CTA compacto */}
-                        <div className="flex flex-col gap-3">
+                    {/* Glow central */}
+                    <div
+                        className="absolute -top-32 left-1/2 -translate-x-1/2 w-[70%] h-64 pointer-events-none animate-pulse-glow"
+                        style={{ background: 'radial-gradient(ellipse, rgba(34,211,238,0.18) 0%, rgba(139,92,246,0.08) 50%, transparent 75%)', filter: 'blur(28px)' }}
+                    />
+
+                    <div className="relative z-10 flex flex-col items-center">
+                        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan mb-6">
+                            // El futuro no espera
+                        </span>
+                        <h2 className="font-display text-4xl md:text-6xl font-bold tracking-tight text-ink leading-[1.05] mb-6 max-w-3xl">
+                            ¿Listo para que tu negocio{' '}
+                            <span className="text-gradient">venda solo</span>?
+                        </h2>
+                        <p className="text-ink-tertiary text-lg max-w-xl mb-10 leading-relaxed">
+                            Activa tu empleado digital hoy y empieza a cerrar ventas mientras tu competencia sigue durmiendo.
+                        </p>
+                        <div className="flex flex-col sm:flex-row items-center gap-4">
                             <button
-                                className="group relative font-medium px-7 py-3.5 rounded-full shadow-lg hover:shadow-2xl transform hover:scale-[1.02] active:scale-[0.98] transition-all text-sm cursor-pointer overflow-hidden"
+                                className="group relative font-semibold px-9 py-4 rounded-full overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97]"
                                 style={{
-                                    background: 'linear-gradient(135deg, #1E5FBF 0%, #2E7DE1 100%)',
-                                    color: '#FFFFFF',
-                                    boxShadow: '0 8px 24px rgba(30, 95, 191, 0.3)',
+                                    background: 'linear-gradient(100deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 130%)',
+                                    boxShadow: '0 0 40px rgba(34,211,238,0.35), 0 12px 32px rgba(2,3,10,0.6)',
                                 }}
                             >
-                                <span className="glass-shimmer animate-shimmer" />
-                                <span className="relative z-10">Solicitar Demo</span>
+                                <span className="glass-shimmer" />
+                                <span className="relative z-10 flex items-center gap-2.5 text-white">
+                                    Solicitar Demo
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-1.5">
+                                        <path d="M5 12h14" />
+                                        <path d="m12 5 7 7-7 7" />
+                                    </svg>
+                                </span>
                             </button>
+                            <Link
+                                to="/login"
+                                className="font-medium px-9 py-4 rounded-full glass-panel text-ink-secondary hover:text-ink transition-all duration-300 hover:-translate-y-0.5"
+                            >
+                                Ya tengo cuenta
+                            </Link>
+                        </div>
+                    </div>
+                </motion.div>
+
+                {/* ── BARRA INFERIOR ── */}
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+                    {/* Logo + tagline */}
+                    <div className="flex items-center gap-3">
+                        <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden p-1.5"
+                            style={{
+                                background: 'linear-gradient(135deg, #1E5FBF 0%, #22D3EE 100%)',
+                                boxShadow: '0 0 18px rgba(34,211,238,0.35)',
+                            }}
+                        >
+                            <img
+                                src={logoSailia}
+                                alt="Sailia"
+                                className="w-full h-full object-contain"
+                                style={{ filter: 'brightness(0) invert(1)' }}
+                            />
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="font-display text-base font-bold text-ink tracking-tight leading-none">Sailia</span>
+                            <span className="text-xs text-ink-muted mt-1">Tu mejor vendedor no duerme</span>
                         </div>
                     </div>
 
-                    {/* Línea divisora specular */}
-                    <div className="my-8 h-px relative z-10" style={{
-                        background: 'linear-gradient(90deg, transparent, rgba(20,33,61,0.12), transparent)',
-                    }} />
+                    {/* Enlaces */}
+                    <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-muted">
+                        {[
+                            { label: 'Soluciones', href: '#soluciones' },
+                            { label: 'Precios', href: '#precios' },
+                            { label: 'Privacidad', href: '#' },
+                            { label: 'Términos', href: '#' },
+                        ].map((link) => (
+                            <a
+                                key={link.label}
+                                href={link.href}
+                                className="hover:text-neon-cyan transition-colors duration-300"
+                            >
+                                {link.label}
+                            </a>
+                        ))}
+                    </nav>
+                </div>
 
-                    {/* Enlaces inferiores */}
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
-                        <nav className="flex flex-wrap gap-6 text-sm text-ink-muted">
-                            <a href="#soluciones" className="hover:text-ink transition-colors duration-200">Soluciones</a>
-                            <a href="#precios" className="hover:text-ink transition-colors duration-200">Precios</a>
-                            <a href="#" className="hover:text-ink transition-colors duration-200">Privacidad</a>
-                            <a href="#" className="hover:text-ink transition-colors duration-200">Términos</a>
-                        </nav>
-                        <p className="text-xs text-ink-faint">
-                            © {new Date().getFullYear()} Sailia. Todos los derechos reservados.
-                        </p>
-                    </div>
+                {/* Línea divisoria con energía */}
+                <div
+                    className="my-7 h-px"
+                    style={{ background: 'linear-gradient(90deg, transparent, rgba(34,211,238,0.25) 30%, rgba(139,92,246,0.25) 70%, transparent)' }}
+                />
+
+                <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+                    <p className="text-xs text-ink-muted">
+                        © {new Date().getFullYear()} Sailia. Todos los derechos reservados.
+                    </p>
+                    <p className="text-xs text-ink-muted flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-neon-teal animate-pulse-glow" style={{ boxShadow: '0 0 8px rgba(45,212,191,0.8)' }} />
+                        Todos los sistemas operativos
+                    </p>
                 </div>
             </div>
         </footer>

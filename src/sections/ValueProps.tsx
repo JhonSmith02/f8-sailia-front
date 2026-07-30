@@ -10,7 +10,7 @@ const businessBenefits = [
         metric: "+35% en cierre de ventas",
         impactLabel: "Aumento en ventas cerradas",
         impactValue: 35,
-        accent: '#3D4F91',
+        accent: '#8B5CF6',
     },
     {
         id: 2,
@@ -20,7 +20,7 @@ const businessBenefits = [
         metric: "Respuestas instantáneas",
         impactLabel: "Precisión en cada cotización",
         impactValue: 100,
-        accent: '#2E8F8A',
+        accent: '#2DD4BF',
     },
     {
         id: 3,
@@ -30,7 +30,7 @@ const businessBenefits = [
         metric: "100% autónomo",
         impactLabel: "Del saludo al pago, sin intervención",
         impactValue: 100,
-        accent: '#B8895A',
+        accent: '#F59E0B',
     },
     {
         id: 4,
@@ -40,7 +40,7 @@ const businessBenefits = [
         metric: "-80% en carga operativa",
         impactLabel: "Menos preguntas repetitivas para tu equipo",
         impactValue: 80,
-        accent: '#1E5FBF',
+        accent: '#22D3EE',
     }
 ];
 
@@ -77,50 +77,74 @@ export const ValueProps = () => {
     return (
         <section
             id="soluciones"
-            className="relative w-full py-24 px-4 md:px-8 overflow-hidden"
+            className="relative w-full py-28 px-4 md:px-8 overflow-hidden"
         >
             {/* Orbe de acento dinámico que sigue el tab activo */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
                 <motion.div
-                    className="glass-orb"
+                    className="aurora"
                     animate={{
-                        background: `radial-gradient(circle, ${active.accent}40 0%, transparent 65%)`,
+                        background: `radial-gradient(circle, ${active.accent}26 0%, transparent 65%)`,
                     }}
-                    transition={{ duration: 1 }}
+                    transition={{ duration: 1.2 }}
                     style={{
-                        width: '28vw', height: '35vh',
-                        top: '30%', right: '3%',
+                        width: '32vw', height: '40vh',
+                        top: '25%', right: '2%',
                     }}
                 />
             </div>
 
             {/* Cabecera */}
-            <div className="max-w-7xl mx-auto mb-12 text-center relative" style={{ zIndex: 1 }}>
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
+            <div className="max-w-7xl mx-auto mb-14 text-center relative" style={{ zIndex: 1 }}>
+                <motion.span
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="text-4xl md:text-5xl font-bold text-ink tracking-tight mb-4"
+                    transition={{ duration: 0.5 }}
+                    className="inline-block text-xs font-semibold uppercase tracking-[0.28em] text-neon-cyan mb-5"
                 >
-                    Diseñado para multiplicar tus ingresos
+                    // Soluciones
+                </motion.span>
+                <motion.h2
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.65, delay: 0.05 }}
+                    className="font-display text-4xl md:text-5xl xl:text-6xl font-bold text-ink tracking-tight mb-5"
+                >
+                    Diseñado para <span className="text-gradient">multiplicar</span> tus ingresos
                 </motion.h2>
                 <motion.p
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.1 }}
+                    transition={{ duration: 0.6, delay: 0.15 }}
                     className="text-ink-tertiary max-w-2xl mx-auto text-lg"
                 >
                     No es solo un agente. Es tu mejor vendedor, recepcionista y agente de reservas, trabajando en paralelo para cada uno de tus clientes.
                 </motion.p>
             </div>
 
-            {/* CONTENEDOR PRINCIPAL — LIQUID GLASS */}
-            <div className="max-w-7xl mx-auto relative liquid-glass-strong rounded-[2.5rem] overflow-hidden" style={{ zIndex: 1 }}>
-                <span className="liquid-glass-edge rounded-[2.5rem]" />
-                <span className="glass-gloss-top rounded-[2.5rem]" />
+            {/* CONTENEDOR PRINCIPAL — glass panel con borde de energía */}
+            <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-7xl mx-auto relative glass-panel-strong rounded-[2.5rem] overflow-hidden"
+                style={{ zIndex: 1 }}
+            >
+                <span className="neon-edge rounded-[2.5rem]" />
+                <span className="glass-gloss-top" />
                 <span className="glass-grain rounded-[2.5rem]" />
+
+                {/* Glow dinámico superior */}
+                <motion.div
+                    className="absolute -top-28 left-1/2 -translate-x-1/2 w-[60%] h-52 rounded-full pointer-events-none"
+                    animate={{ background: `radial-gradient(ellipse, ${active.accent}1f 0%, transparent 70%)` }}
+                    transition={{ duration: 1.2 }}
+                    style={{ filter: 'blur(24px)' }}
+                />
 
                 {/* Tabs */}
                 <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 p-4 md:p-6 pb-0 relative" style={{ zIndex: 1 }}>
@@ -131,27 +155,35 @@ export const ValueProps = () => {
                             <button
                                 key={benefit.id}
                                 onClick={() => handleTabClick(index)}
-                                className="group flex-1 text-left px-4 py-3 rounded-2xl transition-all duration-300 relative overflow-hidden"
+                                className="group flex-1 text-left px-4 py-3.5 rounded-2xl transition-all duration-300 relative overflow-hidden cursor-pointer"
                                 style={{
-                                    background: isActive ? 'rgba(255,255,255,0.7)' : 'transparent',
-                                    boxShadow: isActive ? 'inset 0 1px 1px rgba(255,255,255,0.5), 0 2px 8px rgba(20,33,61,0.04)' : 'none',
+                                    background: isActive ? 'rgba(255,255,255,0.06)' : 'transparent',
+                                    border: `1px solid ${isActive ? `${benefit.accent}45` : 'transparent'}`,
+                                    boxShadow: isActive ? `0 0 24px ${benefit.accent}18, inset 0 1px 1px rgba(255,255,255,0.08)` : 'none',
                                 }}
                             >
-                                <div className="flex items-center gap-2 mb-2">
+                                <div className="flex items-center gap-2 mb-2.5">
+                                    <span
+                                        className="w-1.5 h-1.5 rounded-full transition-all duration-300"
+                                        style={{
+                                            background: isActive ? benefit.accent : '#3D4A6B',
+                                            boxShadow: isActive ? `0 0 8px ${benefit.accent}` : 'none',
+                                        }}
+                                    />
                                     <span
                                         className="text-xs font-bold uppercase tracking-widest transition-colors duration-300"
-                                        style={{ color: isActive ? benefit.accent : '#8894A3' }}
+                                        style={{ color: isActive ? benefit.accent : '#55648A' }}
                                     >
                                         {benefit.tag}
                                     </span>
                                 </div>
-                                <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'rgba(150, 175, 200, 0.20)' }}>
+                                <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'rgba(148,178,255,0.12)' }}>
                                     <div
                                         className="h-full rounded-full"
                                         style={{
                                             width: isActive ? `${progress}%` : isDone ? '100%' : '0%',
                                             background: `linear-gradient(90deg, ${benefit.accent}, ${benefit.accent}cc)`,
-                                            boxShadow: isActive ? `0 0 8px ${benefit.accent}66` : 'none',
+                                            boxShadow: isActive ? `0 0 10px ${benefit.accent}88` : 'none',
                                             transition: isActive ? 'none' : 'width 0.3s ease',
                                         }}
                                     />
@@ -165,9 +197,9 @@ export const ValueProps = () => {
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={active.id}
-                        initial={{ opacity: 0, y: 12 }}
+                        initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -12 }}
+                        exit={{ opacity: 0, y: -14 }}
                         transition={{ duration: 0.4, ease: 'easeOut' }}
                         className="grid grid-cols-1 lg:grid-cols-2 gap-8 min-h-[420px] p-4 md:p-8 pt-6 relative"
                         style={{ zIndex: 1 }}
@@ -175,16 +207,16 @@ export const ValueProps = () => {
                         {/* LADO IZQUIERDO */}
                         <div className="flex flex-col justify-center p-4 md:p-6">
                             <motion.h3
-                                initial={{ opacity: 0, x: -15 }}
+                                initial={{ opacity: 0, x: -16 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ duration: 0.4, delay: 0.1 }}
-                                className="text-3xl md:text-5xl font-bold text-ink mb-6 leading-tight"
+                                className="font-display text-3xl md:text-5xl font-bold text-ink mb-6 leading-tight"
                             >
                                 {active.title}
                             </motion.h3>
 
                             <motion.p
-                                initial={{ opacity: 0, x: -15 }}
+                                initial={{ opacity: 0, x: -16 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ duration: 0.4, delay: 0.15 }}
                                 className="text-ink-tertiary text-lg leading-relaxed mb-8"
@@ -194,16 +226,15 @@ export const ValueProps = () => {
 
                             <div className="mt-auto inline-block">
                                 <div
-                                    className="relative rounded-2xl p-4 inline-flex flex-col overflow-hidden"
+                                    className="relative rounded-2xl p-4 px-5 inline-flex flex-col overflow-hidden"
                                     style={{
-                                        background: `${active.accent}10`,
-                                        backdropFilter: 'blur(12px)',
-                                        border: `1px solid ${active.accent}30`,
-                                        boxShadow: `inset 0 1px 1px ${active.accent}15`,
+                                        background: `${active.accent}12`,
+                                        border: `1px solid ${active.accent}35`,
+                                        boxShadow: `0 0 24px ${active.accent}14, inset 0 1px 1px rgba(255,255,255,0.06)`,
                                     }}
                                 >
-                                    <span className="text-xs text-ink-faint uppercase tracking-wider font-semibold mb-1">Impacto Directo</span>
-                                    <span className="text-xl font-bold" style={{ color: active.accent }}>
+                                    <span className="text-xs text-ink-muted uppercase tracking-wider font-semibold mb-1">Impacto Directo</span>
+                                    <span className="font-display text-xl font-bold" style={{ color: active.accent, textShadow: `0 0 20px ${active.accent}55` }}>
                                         {active.metric}
                                     </span>
                                 </div>
@@ -215,20 +246,29 @@ export const ValueProps = () => {
                             <div
                                 className="relative w-full h-full min-h-[300px] rounded-3xl flex flex-col items-center justify-center overflow-hidden p-8"
                                 style={{
-                                    background: `linear-gradient(160deg, ${active.accent}14 0%, rgba(255,255,255,0.35) 70%)`,
-                                    backdropFilter: 'blur(16px)',
+                                    background: `linear-gradient(160deg, ${active.accent}10 0%, rgba(255,255,255,0.02) 70%)`,
                                     border: `1px solid ${active.accent}28`,
                                 }}
                             >
                                 <span
                                     className="absolute top-0 left-[10%] right-[10%] h-px"
-                                    style={{ background: `linear-gradient(90deg, transparent, ${active.accent}66, transparent)` }}
+                                    style={{ background: `linear-gradient(90deg, transparent, ${active.accent}88, transparent)` }}
                                 />
 
                                 {/* Malla de puntos */}
                                 <div
-                                    className="absolute inset-0 opacity-40"
-                                    style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(20,33,61,0.10) 1px, transparent 0)', backgroundSize: '24px 24px' }}
+                                    className="absolute inset-0 opacity-50"
+                                    style={{ backgroundImage: `radial-gradient(circle at 2px 2px, ${active.accent}22 1px, transparent 0)`, backgroundSize: '24px 24px' }}
+                                />
+
+                                {/* Anillos orbitales decorativos */}
+                                <div
+                                    className="absolute w-[340px] h-[340px] rounded-full pointer-events-none"
+                                    style={{ border: `1px dashed ${active.accent}25`, animation: 'orbit-rotate 40s linear infinite' }}
+                                />
+                                <div
+                                    className="absolute w-[240px] h-[240px] rounded-full pointer-events-none"
+                                    style={{ border: `1px solid ${active.accent}18`, animation: 'orbit-rotate 28s linear infinite reverse' }}
                                 />
 
                                 <motion.div
@@ -245,29 +285,29 @@ export const ValueProps = () => {
                                 <div className="relative text-center w-full max-w-xs">
                                     <motion.span
                                         key={`pct-${active.id}`}
-                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        initial={{ opacity: 0, scale: 0.75 }}
                                         animate={{ opacity: 1, scale: 1 }}
-                                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                                        className="text-6xl font-bold tracking-tight"
+                                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                                        className="font-display text-6xl md:text-7xl font-bold tracking-tight"
                                         style={{
                                             color: active.accent,
-                                            textShadow: `0 0 40px ${active.accent}30`,
+                                            textShadow: `0 0 50px ${active.accent}66`,
                                         }}
                                     >
                                         {active.impactValue}%
                                     </motion.span>
                                     <p className="text-ink-secondary font-medium tracking-wide mt-3">{active.impactLabel}</p>
 
-                                    <div className="h-2 w-full rounded-full mt-5 overflow-hidden relative" style={{ background: 'rgba(150, 175, 200, 0.20)' }}>
+                                    <div className="h-2 w-full rounded-full mt-6 overflow-hidden relative" style={{ background: 'rgba(148,178,255,0.12)' }}>
                                         <motion.div
                                             className="h-full rounded-full"
                                             style={{
                                                 background: `linear-gradient(90deg, ${active.accent}, ${active.accent}aa)`,
-                                                boxShadow: `0 0 12px ${active.accent}55`,
+                                                boxShadow: `0 0 14px ${active.accent}77`,
                                             }}
                                             initial={{ width: 0 }}
                                             animate={{ width: `${active.impactValue}%` }}
-                                            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.15 }}
+                                            transition={{ duration: 0.9, ease: 'easeOut', delay: 0.15 }}
                                         />
                                     </div>
                                 </div>
@@ -275,7 +315,7 @@ export const ValueProps = () => {
                         </div>
                     </motion.div>
                 </AnimatePresence>
-            </div>
+            </motion.div>
         </section>
     );
 };
