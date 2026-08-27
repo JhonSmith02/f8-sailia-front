@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import type { Message } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 type Platform = 'whatsapp' | 'instagram';
 
@@ -8,51 +9,142 @@ interface HeroProps {
     onOpenModal: () => void;
 }
 
-const scenarios: {
+type Scenario = {
     id: string;
     businessName: string;
     platform: Platform;
     script: Message[];
-}[] = [
-        {
-            id: 'tourism-sea',
-            businessName: 'Agencia de Charters',
-            platform: 'instagram',
-            script: [
-                { id: 1, role: 'user', text: '¡Hola! Busco alquilar el Lagoon 37 para este sábado. Somos 4.', delay: 1000 },
-                { id: 2, role: 'assistant', text: '¡Hola! Claro. El Lagoon 37 está disponible. Para 4 personas, la tarifa es de $1,150 por el día completo.', delay: 2500 },
-                { id: 3, role: 'user', text: '¡Perfecto! ¿Cómo reservo?', delay: 1500 },
-                { id: 4, role: 'assistant', text: 'Te he generado un link de pago seguro. Soy Sailia, tu asistente 24/7. ¿Listo para zarpar?', delay: 2000 },
-            ]
-        },
-        {
-            id: 'health-dental',
-            businessName: 'Clínica Odontológica',
-            platform: 'whatsapp',
-            script: [
-                { id: 1, role: 'user', text: 'Buenos días, necesito agendar una limpieza dental para el jueves.', delay: 1000 },
-                { id: 2, role: 'assistant', text: '¡Hola! Para el jueves tengo espacio a las 3:00 PM o a las 5:00 PM con la Dra. Ramírez. ¿Cuál prefieres?', delay: 2500 },
-                { id: 3, role: 'user', text: 'A las 5:00 PM me queda perfecto.', delay: 1500 },
-                { id: 4, role: 'assistant', text: '¡Cita confirmada! Te enviaré un recordatorio 24 horas antes. Soy Sailia, tu asistente virtual.', delay: 2000 },
-            ]
-        },
-        {
-            id: 'tourism-hotel',
-            businessName: 'Reserva en Hotel',
-            platform: 'whatsapp',
-            script: [
-                { id: 1, role: 'user', text: 'Hola, busco una habitación doble para este fin de semana.', delay: 1000 },
-                { id: 2, role: 'assistant', text: '¡Hola! Sí, tenemos disponibilidad en la suite con vista al mar. $150 la noche con desayuno incluido.', delay: 2500 },
-                { id: 3, role: 'user', text: 'Excelente, la tomo.', delay: 1500 },
-                { id: 4, role: 'assistant', text: 'Perfecto. Te acabo de enviar el enlace para confirmar tu reserva. ¡Te esperamos!', delay: 2000 },
-            ]
-        }
-    ];
+};
 
-const integrations = [
-    'WhatsApp Business', 'Instagram', 'Shopify', 'HubSpot', 'Salesforce',
-    'Google Calendar', 'Stripe', 'Zapier', 'Slack', 'Mercado Pago',
-];
+const content: Record<'es' | 'en', {
+    badge: string;
+    headlinePre: string;
+    headlineHighlight: string;
+    headlinePost: string;
+    subtitle: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    chipResponseTime: { value: string; label: string };
+    chipAlwaysOn: { value: string; label: string };
+    stats: { value: string; label: string }[];
+    onlineStatus: string;
+    activeNowStatus: string;
+    inputPlaceholder: string;
+    marqueeTitle: string;
+    integrations: string[];
+    scenarios: Scenario[];
+}> = {
+    es: {
+        badge: 'Sailia 2.0 · IA Generativa',
+        headlinePre: 'Tu mejor',
+        headlineHighlight: 'vendedor',
+        headlinePost: 'no duerme',
+        subtitle: 'Sailia atiende y cotiza automáticamente por WhatsApp las 24 horas del día. Un empleado digital que responde y calcula el precio exacto mientras tu equipo descansa.',
+        ctaPrimary: 'Obtener empleado digital',
+        ctaSecondary: 'Ver cómo funciona',
+        chipResponseTime: { value: '~5s', label: 'tiempo de respuesta' },
+        chipAlwaysOn: { value: '24/7', label: 'siempre activo' },
+        stats: [
+            { value: '24/7', label: 'atención automática' },
+            { value: '~5s', label: 'tiempo de respuesta' },
+        ],
+        onlineStatus: 'En línea',
+        activeNowStatus: 'Activo ahora',
+        inputPlaceholder: 'Escribe un mensaje…',
+        marqueeTitle: 'Hoy en WhatsApp. Más canales en camino',
+        integrations: ['WhatsApp Business', 'Instagram · próximamente', 'Facebook Messenger · próximamente', 'Chat web · próximamente'],
+        scenarios: [
+            {
+                id: 'tourism-sea',
+                businessName: 'Agencia de Charters',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: '¡Hola! Busco alquilar el Lagoon 37 para este sábado. Somos 4.', delay: 1000 },
+                    { id: 2, role: 'assistant', text: '¡Hola! Claro. El Lagoon 37 está disponible. Para 4 personas, la tarifa es de $1,150 por el día completo.', delay: 2500 },
+                    { id: 3, role: 'user', text: '¡Perfecto! ¿Cómo reservo?', delay: 1500 },
+                    { id: 4, role: 'assistant', text: '¡Anotado! Te escribo en unos minutos para confirmar el pago y los detalles. Soy Sailia, tu asistente 24/7.', delay: 2000 },
+                ]
+            },
+            {
+                id: 'tourism-kids',
+                businessName: 'Charter en Cartagena',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: 'Necesito cotizar para 6 adultos y 2 niños de 5 y 12 años, 2 días, servicio privado.', delay: 1000 },
+                    { id: 2, role: 'assistant', text: 'Con gusto. El de 5 años no paga, el de 12 va a tarifa completa. Para 6 adultos + 1 niño de tarifa completa, 2 días en privado, el total es $2,480.', delay: 2600 },
+                    { id: 3, role: 'user', text: 'Perfecto, así lo dejamos.', delay: 1500 },
+                    { id: 4, role: 'assistant', text: 'Excelente, quedas registrado. Te contacto para coordinar el pago y la salida.', delay: 2000 },
+                ]
+            },
+            {
+                id: 'tourism-shared',
+                businessName: 'Operador Náutico',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: 'Somos solo 2 personas, ¿tienen algo compartido más económico?', delay: 1000 },
+                    { id: 2, role: 'assistant', text: 'Sí, tenemos cupo compartido en el Lagoon 37 por $210 por persona, día completo.', delay: 2400 },
+                    { id: 3, role: 'user', text: 'Nos sirve, ¿cómo seguimos?', delay: 1500 },
+                    { id: 4, role: 'assistant', text: 'Genial, te aparto el cupo y te escribo en breve para confirmar el pago.', delay: 2000 },
+                ]
+            }
+        ],
+    },
+    en: {
+        badge: 'Sailia 2.0 · Generative AI',
+        headlinePre: 'Your best',
+        headlineHighlight: 'salesperson',
+        headlinePost: 'never sleeps',
+        subtitle: 'Sailia answers and quotes automatically on WhatsApp, 24 hours a day. A digital employee that responds and calculates the exact price while your team rests.',
+        ctaPrimary: 'Get your digital employee',
+        ctaSecondary: 'See how it works',
+        chipResponseTime: { value: '~5s', label: 'response time' },
+        chipAlwaysOn: { value: '24/7', label: 'always active' },
+        stats: [
+            { value: '24/7', label: 'automated support' },
+            { value: '~5s', label: 'response time' },
+        ],
+        onlineStatus: 'Online',
+        activeNowStatus: 'Active now',
+        inputPlaceholder: 'Type a message…',
+        marqueeTitle: 'Live on WhatsApp today. More channels on the way',
+        integrations: ['WhatsApp Business', 'Instagram · coming soon', 'Facebook Messenger · coming soon', 'Web chat · coming soon'],
+        scenarios: [
+            {
+                id: 'tourism-sea',
+                businessName: 'Charter Agency',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: "Hi! I'm looking to rent the Lagoon 37 for this Saturday. We're 4 people.", delay: 1000 },
+                    { id: 2, role: 'assistant', text: 'Hi! Sure, the Lagoon 37 is available. For 4 people, the rate is $1,150 for the full day.', delay: 2500 },
+                    { id: 3, role: 'user', text: 'Perfect! How do I book it?', delay: 1500 },
+                    { id: 4, role: 'assistant', text: "Got it! I'll message you shortly to confirm payment and details. I'm Sailia, your 24/7 assistant.", delay: 2000 },
+                ]
+            },
+            {
+                id: 'tourism-kids',
+                businessName: 'Charter in Cartagena',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: 'I need a quote for 6 adults and 2 kids, ages 5 and 12, 2 days, private service.', delay: 1000 },
+                    { id: 2, role: 'assistant', text: 'Happy to help. The 5-year-old rides free, the 12-year-old pays full rate. For 6 adults + 1 full-rate child, 2 days private, the total is $2,480.', delay: 2600 },
+                    { id: 3, role: 'user', text: "Perfect, let's go with that.", delay: 1500 },
+                    { id: 4, role: 'assistant', text: "Great, you're booked in. I'll reach out to coordinate payment and departure.", delay: 2000 },
+                ]
+            },
+            {
+                id: 'tourism-shared',
+                businessName: 'Boat Operator',
+                platform: 'whatsapp',
+                script: [
+                    { id: 1, role: 'user', text: "It's just the 2 of us, do you have something shared that's cheaper?", delay: 1000 },
+                    { id: 2, role: 'assistant', text: 'Yes, we have a shared spot on the Lagoon 37 for $210 per person, full day.', delay: 2400 },
+                    { id: 3, role: 'user', text: 'Works for us, how do we proceed?', delay: 1500 },
+                    { id: 4, role: 'assistant', text: "Great, I'll hold your spot and message you shortly to confirm payment.", delay: 2000 },
+                ]
+            }
+        ],
+    },
+};
 
 const ChatBubbleIcon = () => (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -78,10 +170,30 @@ const DoubleCheck = ({ color = '#53BDEB' }: { color?: string }) => (
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export const Hero = ({ onOpenModal }: HeroProps) => {
+    const { lang } = useLanguage();
+    const t = content[lang];
+    const scenarios = t.scenarios;
+
     const [currentScenarioIndex, setCurrentScenarioIndex] = useState(0);
     const [visibleMessages, setVisibleMessages] = useState<Message[]>([]);
     const [isTyping, setIsTyping] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
+
+    /* Invalida cualquier timer del motor de conversación que quede vivo de
+       antes del cambio de idioma. No basta con el cleanup del efecto de
+       abajo: si el cambio de idioma llega mientras un timeout de ese efecto
+       está en vuelo, no siempre alcanza a cancelarse a tiempo, y un mensaje
+       del idioma viejo se cuela después del reinicio. */
+    const langGenerationRef = useRef(0);
+
+    /* El cambio de idioma reinicia la conversación simulada al primer guion */
+    useEffect(() => {
+        langGenerationRef.current += 1;
+        setCurrentScenarioIndex(0);
+        setVisibleMessages([]);
+        setCurrentStep(0);
+        setIsTyping(false);
+    }, [lang]);
 
     const activeScenario = scenarios[currentScenarioIndex];
     const isWhatsapp = activeScenario.platform === 'whatsapp';
@@ -101,49 +213,67 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
     };
     const handleMouseLeave = () => { mx.set(0); my.set(0); };
 
-    /* ── Motor de la conversación simulada ── */
+    /* ── Motor de la conversación simulada ──
+       Todos los timeouts (incluido el anidado dentro del de "avanzar de
+       escenario") se registran y se cancelan juntos en el cleanup, y además
+       cada uno se re-valida contra langGenerationRef antes de aplicarse.
+       Ninguna de las dos guardas sola alcanza: el cleanup no siempre corre
+       a tiempo cuando el cambio de idioma llega con un timeout en vuelo. */
     useEffect(() => {
+        const myGeneration = langGenerationRef.current;
+        let cancelled = false;
+        const pending: ReturnType<typeof setTimeout>[] = [];
+        const schedule = (fn: () => void, ms?: number) => {
+            const id = setTimeout(() => {
+                if (!cancelled && langGenerationRef.current === myGeneration) fn();
+            }, ms);
+            pending.push(id);
+        };
+
         const currentScript = activeScenario.script;
 
         if (currentStep >= currentScript.length) {
-            const resetTimeout = setTimeout(() => {
+            schedule(() => {
                 setVisibleMessages([]);
-                setTimeout(() => {
+                schedule(() => {
                     setCurrentScenarioIndex((prev) => (prev + 1) % scenarios.length);
                     setCurrentStep(0);
                 }, 500);
             }, 4000);
-            return () => clearTimeout(resetTimeout);
-        }
-
-        const nextMessage = currentScript[currentStep];
-
-        if (nextMessage.role === 'assistant') {
-            const typingTimeout = setTimeout(() => setIsTyping(true), 500);
-            const messageTimeout = setTimeout(() => {
-                setIsTyping(false);
-                setVisibleMessages((prev) => [...prev, nextMessage]);
-                setCurrentStep((prev) => prev + 1);
-            }, nextMessage.delay);
-
-            return () => {
-                clearTimeout(typingTimeout);
-                clearTimeout(messageTimeout);
-            };
         } else {
-            const messageTimeout = setTimeout(() => {
-                setVisibleMessages((prev) => [...prev, nextMessage]);
-                setCurrentStep((prev) => prev + 1);
-            }, nextMessage.delay);
-            return () => clearTimeout(messageTimeout);
+            const nextMessage = currentScript[currentStep];
+            if (nextMessage.role === 'assistant') {
+                schedule(() => setIsTyping(true), 500);
+                schedule(() => {
+                    setIsTyping(false);
+                    setVisibleMessages((prev) => [...prev, nextMessage]);
+                    setCurrentStep((prev) => prev + 1);
+                }, nextMessage.delay);
+            } else {
+                schedule(() => {
+                    setVisibleMessages((prev) => [...prev, nextMessage]);
+                    setCurrentStep((prev) => prev + 1);
+                }, nextMessage.delay);
+            }
         }
-    }, [currentStep, currentScenarioIndex, activeScenario]);
+
+        return () => {
+            cancelled = true;
+            pending.forEach(clearTimeout);
+        };
+        // activeScenario/scenarios se leen del closure a propósito: no deben
+        // disparar este efecto por sí solos (cambian de referencia al cambiar
+        // de idioma), o corre dos veces con currentStep desfasado y mezcla
+        // mensajes de ambos idiomas. El efecto de arriba ya resetea
+        // currentStep/currentScenarioIndex cuando cambia el idioma.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentStep, currentScenarioIndex]);
 
     const platformTokens = isWhatsapp
         ? {
             headerGradient: 'linear-gradient(135deg, #0B3D2E 0%, #128C5E 60%, #25D366 130%)',
             statusColor: '#25D366',
-            statusText: 'En línea',
+            statusText: t.onlineStatus,
             sentBubble: 'linear-gradient(135deg, rgba(18,140,94,0.35) 0%, rgba(37,211,102,0.22) 100%)',
             sentBorder: 'rgba(37,211,102,0.35)',
             sentText: '#D8FFE9',
@@ -153,7 +283,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
         : {
             headerGradient: 'linear-gradient(135deg, #4C1D95 0%, #C13584 55%, #F59E0B 130%)',
             statusColor: '#F0ABFC',
-            statusText: 'Activo ahora',
+            statusText: t.activeNowStatus,
             sentBubble: 'linear-gradient(135deg, rgba(139,92,246,0.35) 0%, rgba(217,70,239,0.25) 100%)',
             sentBorder: 'rgba(139,92,246,0.4)',
             sentText: '#F3E8FF',
@@ -210,8 +340,8 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                                     </svg>
                                 </span>
                                 <div>
-                                    <p className="text-sm font-bold text-ink leading-none">+35%</p>
-                                    <p className="text-[11px] text-ink-muted mt-1">ventas cerradas</p>
+                                    <p className="text-sm font-bold text-ink leading-none">{t.chipResponseTime.value}</p>
+                                    <p className="text-[11px] text-ink-muted mt-1">{t.chipResponseTime.label}</p>
                                 </div>
                             </div>
                         </motion.div>
@@ -230,8 +360,8 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                                     </svg>
                                 </span>
                                 <div>
-                                    <p className="text-sm font-bold text-ink leading-none">24/7</p>
-                                    <p className="text-[11px] text-ink-muted mt-1">siempre activo</p>
+                                    <p className="text-sm font-bold text-ink leading-none">{t.chipAlwaysOn.value}</p>
+                                    <p className="text-[11px] text-ink-muted mt-1">{t.chipAlwaysOn.label}</p>
                                 </div>
                             </div>
                         </motion.div>
@@ -370,7 +500,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                             {/* Barra de input decorativa */}
                             <div className="relative z-10 shrink-0 flex items-center gap-2.5 pt-2">
                                 <div className="flex-1 rounded-full px-4 py-2.5 text-xs text-ink-muted" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(148,178,255,0.14)' }}>
-                                    Escribe un mensaje…
+                                    {t.inputPlaceholder}
                                 </div>
                                 <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, #1E5FBF, #22D3EE)', boxShadow: '0 0 16px rgba(34,211,238,0.4)' }}>
                                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -398,7 +528,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                             <span className="relative w-2 h-2 rounded-full bg-neon-cyan" style={{ boxShadow: '0 0 10px rgba(34,211,238,0.9)' }} />
                         </span>
                         <span className="text-xs font-semibold tracking-[0.14em] uppercase text-ink-secondary">
-                            Sailia 2.0 · IA Generativa
+                            {t.badge}
                         </span>
                     </motion.div>
 
@@ -409,9 +539,9 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                         transition={{ duration: 0.8, delay: 0.1, ease }}
                         className="font-display text-5xl md:text-6xl xl:text-[5.2rem] font-bold tracking-tight leading-[1.02] mb-7"
                     >
-                        Tu mejor{' '}
+                        {t.headlinePre}{' '}
                         <span className="relative inline-block text-gradient">
-                            vendedor
+                            {t.headlineHighlight}
                             {/* Subrayado de energía */}
                             <motion.span
                                 initial={{ scaleX: 0 }}
@@ -422,7 +552,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                             />
                         </span>
                         <br />
-                        no duerme<span className="text-neon-cyan">.</span>
+                        {t.headlinePost}<span className="text-neon-cyan">.</span>
                     </motion.h1>
 
                     <motion.p
@@ -431,7 +561,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                         transition={{ duration: 0.7, delay: 0.25, ease }}
                         className="text-lg md:text-xl text-ink-secondary font-normal max-w-xl leading-relaxed mb-10"
                     >
-                        Sailia atiende, cotiza y genera reservas automáticas desde WhatsApp e Instagram las 24 horas del día. Un empleado digital que cierra ventas mientras tu equipo descansa.
+                        {t.subtitle}
                     </motion.p>
 
                     {/* CTAs */}
@@ -451,7 +581,7 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                         >
                             <span className="glass-shimmer" />
                             <span className="relative z-10 flex items-center justify-center gap-2.5 text-white text-base">
-                                Obtener empleado digital
+                                {t.ctaPrimary}
                                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-1.5">
                                     <path d="M5 12h14" />
                                     <path d="m12 5 7 7-7 7" />
@@ -467,23 +597,19 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" className="text-neon-cyan">
                                     <path d="M8 5.5v13l11-6.5-11-6.5Z" />
                                 </svg>
-                                Ver cómo funciona
+                                {t.ctaSecondary}
                             </span>
                         </a>
                     </motion.div>
 
-                    {/* Métricas sociales */}
+                    {/* Lo que ya hace hoy, sin cifras infladas */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.8, delay: 0.55 }}
                         className="flex items-center gap-8 md:gap-10"
                     >
-                        {[
-                            { value: '+500', label: 'empresas activas' },
-                            { value: '2M+', label: 'conversaciones' },
-                            { value: '99.9%', label: 'uptime' },
-                        ].map((stat, i) => (
+                        {t.stats.map((stat, i) => (
                             <div key={stat.label} className={`flex flex-col ${i > 0 ? 'border-l border-white/10 pl-8 md:pl-10' : ''}`}>
                                 <span className="font-display text-2xl md:text-3xl font-bold text-gradient">{stat.value}</span>
                                 <span className="text-xs text-ink-muted mt-1 tracking-wide">{stat.label}</span>
@@ -504,11 +630,11 @@ export const Hero = ({ onOpenModal }: HeroProps) => {
                 style={{ zIndex: 1 }}
             >
                 <p className="text-center text-[11px] font-semibold uppercase tracking-[0.28em] text-ink-muted mb-6">
-                    Se conecta con tu ecosistema
+                    {t.marqueeTitle}
                 </p>
                 <div className="fade-x overflow-hidden">
                     <div className="flex w-max animate-marquee gap-4">
-                        {[...integrations, ...integrations].map((name, i) => (
+                        {[...t.integrations, ...t.integrations].map((name, i) => (
                             <div
                                 key={`${name}-${i}`}
                                 className="flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-panel whitespace-nowrap"

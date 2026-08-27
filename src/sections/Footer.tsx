@@ -1,12 +1,52 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
+import { useLanguage } from '../context/LanguageContext';
 
-interface FooterProps { // o FooterProps
+const content = {
+    es: {
+        tag: '// El futuro no espera',
+        titlePre: '¿Listo para que tu negocio',
+        titleHighlight: 'venda solo',
+        subtitle: 'Activa tu empleado digital hoy y empieza a cerrar ventas mientras tu competencia sigue durmiendo.',
+        cta: 'Solicitar Demo',
+        haveAccount: 'Ya tengo cuenta',
+        tagline: 'Tu mejor vendedor no duerme',
+        links: [
+            { label: 'Soluciones', href: '#soluciones' },
+            { label: 'Precios', href: '#precios' },
+            { label: 'Privacidad', href: '#' },
+            { label: 'Términos', href: '#' },
+        ],
+        rights: 'Todos los derechos reservados.',
+        status: 'Todos los sistemas operativos',
+    },
+    en: {
+        tag: "// The future doesn't wait",
+        titlePre: 'Ready for your business to',
+        titleHighlight: 'sell on its own',
+        subtitle: 'Activate your digital employee today and start closing sales while your competition keeps sleeping.',
+        cta: 'Request Demo',
+        haveAccount: 'I already have an account',
+        tagline: 'Your best salesperson never sleeps',
+        links: [
+            { label: 'Solutions', href: '#soluciones' },
+            { label: 'Pricing', href: '#precios' },
+            { label: 'Privacy', href: '#' },
+            { label: 'Terms', href: '#' },
+        ],
+        rights: 'All rights reserved.',
+        status: 'All systems operational',
+    },
+};
+
+interface FooterProps {
     onOpenModal: () => void;
 }
 
 export const Footer = ({ onOpenModal }: FooterProps) => {
+    const { lang } = useLanguage();
+    const t = content[lang];
     return (
         <footer className="relative w-full pt-24 pb-10 px-4 md:px-8 overflow-hidden">
 
@@ -52,14 +92,14 @@ export const Footer = ({ onOpenModal }: FooterProps) => {
 
                     <div className="relative z-10 flex flex-col items-center">
                         <span className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan mb-6">
-                            // El futuro no espera
+                            {t.tag}
                         </span>
                         <h2 className="font-display text-4xl md:text-6xl font-bold tracking-tight text-ink leading-[1.05] mb-6 max-w-3xl">
-                            ¿Listo para que tu negocio{' '}
-                            <span className="text-gradient">venda solo</span>?
+                            {t.titlePre}{' '}
+                            <span className="text-gradient">{t.titleHighlight}</span>?
                         </h2>
                         <p className="text-ink-tertiary text-lg max-w-xl mb-10 leading-relaxed">
-                            Activa tu empleado digital hoy y empieza a cerrar ventas mientras tu competencia sigue durmiendo.
+                            {t.subtitle}
                         </p>
                         <div className="flex flex-col sm:flex-row items-center gap-4">
                             <button
@@ -73,7 +113,7 @@ export const Footer = ({ onOpenModal }: FooterProps) => {
                             >
                                 <span className="glass-shimmer" />
                                 <span className="relative z-10 flex items-center gap-2.5 text-white">
-                                    Solicitar Demo
+                                    {t.cta}
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-1.5">
                                         <path d="M5 12h14" />
                                         <path d="m12 5 7 7-7 7" />
@@ -84,7 +124,7 @@ export const Footer = ({ onOpenModal }: FooterProps) => {
                                 to="/login"
                                 className="font-medium px-9 py-4 rounded-full glass-panel text-ink-secondary hover:text-ink transition-all duration-300 hover:-translate-y-0.5"
                             >
-                                Ya tengo cuenta
+                                {t.haveAccount}
                             </Link>
                         </div>
                     </div>
@@ -110,18 +150,13 @@ export const Footer = ({ onOpenModal }: FooterProps) => {
                         </div>
                         <div className="flex flex-col">
                             <span className="font-display text-base font-bold text-ink tracking-tight leading-none">Sailia</span>
-                            <span className="text-xs text-ink-muted mt-1">Tu mejor vendedor no duerme</span>
+                            <span className="text-xs text-ink-muted mt-1">{t.tagline}</span>
                         </div>
                     </div>
 
                     {/* Enlaces */}
                     <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-muted">
-                        {[
-                            { label: 'Soluciones', href: '#soluciones' },
-                            { label: 'Precios', href: '#precios' },
-                            { label: 'Privacidad', href: '#' },
-                            { label: 'Términos', href: '#' },
-                        ].map((link) => (
+                        {t.links.map((link) => (
                             <a
                                 key={link.label}
                                 href={link.href}
@@ -141,11 +176,11 @@ export const Footer = ({ onOpenModal }: FooterProps) => {
 
                 <div className="flex flex-col md:flex-row items-center justify-between gap-3">
                     <p className="text-xs text-ink-muted">
-                        © {new Date().getFullYear()} Sailia. Todos los derechos reservados.
+                        © {new Date().getFullYear()} Sailia. {t.rights}
                     </p>
                     <p className="text-xs text-ink-muted flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-neon-teal animate-pulse-glow" style={{ boxShadow: '0 0 8px rgba(45,212,191,0.8)' }} />
-                        Todos los sistemas operativos
+                        {t.status}
                     </p>
                 </div>
             </div>

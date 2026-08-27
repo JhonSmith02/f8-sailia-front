@@ -4,6 +4,7 @@ import { Hero } from '../sections/Hero';
 import { Navbar } from '../components/Navbar';
 import { ValueProps } from '../sections/ValueProps';
 import { Pricing } from '../sections/Pricing';
+import { Roadmap } from '../sections/Roadmap';
 import { Footer } from '../sections/Footer';
 import { LeadModal } from '../components/LeadModal';
 import type { InterestType } from '../components/LeadModal';
@@ -154,6 +155,7 @@ export const LandingPage = () => {
                     <Hero onOpenModal={() => openLeadModal('DIGITAL_EMPLOYEE')} />
                     <ValueProps />
                     <Pricing onOpenModal={openLeadModal} />
+                    <Roadmap />
                     <Footer onOpenModal={() => openLeadModal('DEMO')} />
                 </div>
             </main>

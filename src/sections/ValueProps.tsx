@@ -1,55 +1,107 @@
 import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
-const businessBenefits = [
-    {
-        id: 1,
-        tag: "Disponibilidad 24/7",
-        title: "Captura ventas mientras duermes",
-        description: "El 65% de los clientes buscan información fuera del horario laboral. Sailia atiende, cotiza y cierra reservas a las 3:00 AM por WhatsApp. No vuelvas a perder un cliente porque tu equipo estaba descansando.",
-        metric: "+35% en cierre de ventas",
-        impactLabel: "Aumento en ventas cerradas",
-        impactValue: 35,
-        accent: '#8B5CF6',
-    },
-    {
-        id: 2,
-        tag: "Cotizaciones Precisas",
-        title: "Cero errores matemáticos",
-        description: "Olvídate de calcular tarifas a mano. El agente analiza tus reglas de negocio, cantidad de personas y disponibilidad en tiempo real para entregar el precio exacto al instante.",
-        metric: "Respuestas instantáneas",
-        impactLabel: "Precisión en cada cotización",
-        impactValue: 100,
-        accent: '#2DD4BF',
-    },
-    {
-        id: 3,
-        tag: "Automatización Total",
-        title: "Del primer 'Hola' a la reserva confirmada",
-        description: "Sailia no solo responde dudas; guía al cliente por todo el embudo. Resuelve objeciones, envía el link de pago y agenda la cita directamente en tu calendario de forma automática.",
-        metric: "100% autónomo",
-        impactLabel: "Del saludo al pago, sin intervención",
-        impactValue: 100,
-        accent: '#F59E0B',
-    },
-    {
-        id: 4,
-        tag: "Ahorro Operativo",
-        title: "Libera a tu equipo humano",
-        description: "Deja que tu empleado digital se encargue de las cientos de preguntas repetitivas ('¿dónde están ubicados?', '¿cuánto cuesta?'). Permite que tu personal se enfoque en dar un servicio premium a los clientes que ya compraron.",
-        metric: "-80% en carga operativa",
-        impactLabel: "Menos preguntas repetitivas para tu equipo",
-        impactValue: 80,
-        accent: '#22D3EE',
-    }
-];
+const businessBenefitsByLang = {
+    es: [
+        {
+            id: 1,
+            tag: "Disponibilidad 24/7",
+            title: "Responde mientras duermes",
+            description: "El 65% de los clientes buscan información fuera del horario laboral. Sailia atiende y cotiza a las 3:00 AM por WhatsApp. No vuelvas a perder un cliente porque tu equipo estaba descansando.",
+            metric: "Siempre disponible",
+            impactLabel: "Disponibilidad para responder",
+            impactValue: 100,
+            accent: '#8B5CF6',
+        },
+        {
+            id: 2,
+            tag: "Cotizaciones Precisas",
+            title: "Cero errores matemáticos",
+            description: "Olvídate de calcular tarifas a mano. El agente analiza tus reglas de negocio, cantidad de personas y disponibilidad en tiempo real para entregar el precio exacto al instante.",
+            metric: "Respuestas instantáneas",
+            impactLabel: "Precisión en cada cotización",
+            impactValue: 100,
+            accent: '#2DD4BF',
+        },
+        {
+            id: 3,
+            tag: "Cotización Autónoma",
+            title: "Del primer 'Hola' a la cotización lista",
+            description: "Sailia no solo responde dudas; guía al cliente por todo el embudo. Entiende cuántas personas viajan, sus edades y el tipo de servicio, y calcula el precio exacto al instante, sin que tengas que intervenir.",
+            metric: "100% autónomo",
+            impactLabel: "Del saludo a la cotización, sin intervención",
+            impactValue: 100,
+            accent: '#F59E0B',
+        },
+        {
+            id: 4,
+            tag: "Ahorro Operativo",
+            title: "Libera a tu equipo humano",
+            description: "Deja que tu empleado digital se encargue de las cientos de preguntas repetitivas ('¿dónde están ubicados?', '¿cuánto cuesta?'). Permite que tu personal se enfoque en dar un servicio premium a los clientes que ya compraron.",
+            metric: "-80% en carga operativa",
+            impactLabel: "Menos preguntas repetitivas para tu equipo",
+            impactValue: 80,
+            accent: '#22D3EE',
+        }
+    ],
+    en: [
+        {
+            id: 1,
+            tag: "24/7 Availability",
+            title: "Responds while you sleep",
+            description: "65% of customers look for information outside business hours. Sailia responds and quotes at 3:00 AM over WhatsApp. Stop losing customers because your team was resting.",
+            metric: "Always available",
+            impactLabel: "Availability to respond",
+            impactValue: 100,
+            accent: '#8B5CF6',
+        },
+        {
+            id: 2,
+            tag: "Accurate Quotes",
+            title: "Zero math errors",
+            description: "Forget calculating rates by hand. The agent analyzes your business rules, headcount and real-time availability to deliver the exact price instantly.",
+            metric: "Instant responses",
+            impactLabel: "Accuracy on every quote",
+            impactValue: 100,
+            accent: '#2DD4BF',
+        },
+        {
+            id: 3,
+            tag: "Autonomous Quoting",
+            title: "From the first 'Hi' to a ready quote",
+            description: "Sailia doesn't just answer questions; it guides the customer through the whole funnel. It understands how many people are traveling, their ages and the type of service, and calculates the exact price instantly, without you having to step in.",
+            metric: "100% autonomous",
+            impactLabel: "From hello to quote, no intervention",
+            impactValue: 100,
+            accent: '#F59E0B',
+        },
+        {
+            id: 4,
+            tag: "Operational Savings",
+            title: "Frees up your human team",
+            description: "Let your digital employee handle the hundreds of repetitive questions ('where are you located?', 'how much does it cost?'). Let your staff focus on premium service for customers who already bought.",
+            metric: "-80% operational load",
+            impactLabel: "Fewer repetitive questions for your team",
+            impactValue: 80,
+            accent: '#22D3EE',
+        }
+    ],
+};
 
 const AUTOPLAY_MS = 9500;
 
 export const ValueProps = () => {
+    const { lang } = useLanguage();
+    const businessBenefits = businessBenefitsByLang[lang];
     const [activeIndex, setActiveIndex] = useState(0);
     const [progress, setProgress] = useState(0);
     const startRef = useRef<number>(0);
+
+    /* El cambio de idioma vuelve al primer tab para no mezclar índices */
+    useEffect(() => {
+        setActiveIndex(0);
+    }, [lang]);
 
     useEffect(() => {
         const startTime = Date.now();
@@ -103,7 +155,7 @@ export const ValueProps = () => {
                     transition={{ duration: 0.5 }}
                     className="inline-block text-xs font-semibold uppercase tracking-[0.28em] text-neon-cyan mb-5"
                 >
-                    // Soluciones
+                    {lang === 'es' ? '// Soluciones' : '// Solutions'}
                 </motion.span>
                 <motion.h2
                     initial={{ opacity: 0, y: 24 }}
@@ -112,7 +164,9 @@ export const ValueProps = () => {
                     transition={{ duration: 0.65, delay: 0.05 }}
                     className="font-display text-4xl md:text-5xl xl:text-6xl font-bold text-ink tracking-tight mb-5"
                 >
-                    Diseñado para <span className="text-gradient">multiplicar</span> tus ingresos
+                    {lang === 'es'
+                        ? <>Diseñado para <span className="text-gradient">multiplicar</span> tus ingresos</>
+                        : <>Built to <span className="text-gradient">multiply</span> your revenue</>}
                 </motion.h2>
                 <motion.p
                     initial={{ opacity: 0, y: 20 }}
@@ -121,7 +175,9 @@ export const ValueProps = () => {
                     transition={{ duration: 0.6, delay: 0.15 }}
                     className="text-ink-tertiary max-w-2xl mx-auto text-lg"
                 >
-                    No es solo un agente. Es tu mejor vendedor, recepcionista y agente de reservas, trabajando en paralelo para cada uno de tus clientes.
+                    {lang === 'es'
+                        ? 'No es solo un agente. Es tu mejor vendedor, recepcionista y agente de reservas, trabajando en paralelo para cada uno de tus clientes.'
+                        : "It's not just an agent. It's your best salesperson, receptionist and booking agent, working in parallel for every one of your customers."}
                 </motion.p>
             </div>
 
@@ -233,7 +289,7 @@ export const ValueProps = () => {
                                         boxShadow: `0 0 24px ${active.accent}14, inset 0 1px 1px rgba(255,255,255,0.06)`,
                                     }}
                                 >
-                                    <span className="text-xs text-ink-muted uppercase tracking-wider font-semibold mb-1">Impacto Directo</span>
+                                    <span className="text-xs text-ink-muted uppercase tracking-wider font-semibold mb-1">{lang === 'es' ? 'Impacto Directo' : 'Direct Impact'}</span>
                                     <span className="font-display text-xl font-bold" style={{ color: active.accent, textShadow: `0 0 20px ${active.accent}55` }}>
                                         {active.metric}
                                     </span>

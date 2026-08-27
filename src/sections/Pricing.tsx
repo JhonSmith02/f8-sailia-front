@@ -1,89 +1,238 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { InterestType } from '../components/LeadModal';
+import { useLanguage } from '../context/LanguageContext';
 
-const pricingPlans = [
-    {
-        name: 'Piloto',
-        description: 'Pensado para pequeños negocios que quieren dejar de perder clientes por no responder.',
-        price: '149',
-        features: [
-            '1 Empleado digital',
-            'Atención automática por WhatsApp 24/7',
-            'Respuestas basadas en la información de tu empresa',
-            'Respuestas a mensajes de texto y audios',
-            'Preguntas frecuentes ilimitadas',
-            'Consulta de precios',
-            'Envío de imágenes',
-            'Escalamiento a un asesor cuando sea necesario',
-            'Estadísticas de conversaciones',
-            'Dashboard básico en tiempo real',
-            'Soporte',
-            'Actualización periódica de la información'
-        ],
-        buttonText: 'EMPEZAR PILOTO',
-        interest: 'PILOT' as const,
-        accent: '#2DD4BF',
-        isPopular: false,
+// Funciones reales hoy: motor de cotización de charters (check-price.tool.ts)
+// y atención por WhatsApp vía la cola de agenteia. RAG, envío de imágenes,
+// agenda y cierre de venta con reserva están en desarrollo (ver sección
+// "Próximamente" más abajo) y por eso no aparecen aquí.
+const commonFeaturesByLang = {
+    es: [
+        'Empleado digital activo 24/7 por WhatsApp',
+        'Responde con la información y los precios de tu negocio',
+        'Cotización automática de charters náuticos (por persona, edad y días)',
+        'Historial de conversación por cliente',
+    ],
+    en: [
+        '24/7 digital employee active on WhatsApp',
+        "Responds with your business's information and prices",
+        'Automatic nautical charter quoting (by headcount, age and days)',
+        'Conversation history per customer',
+    ],
+};
+
+type Market = 'CO' | 'INTL';
+
+interface PricingPlan {
+    name: string;
+    description: string;
+    setupPrice: string;
+    price: string;
+    monthlyLimit: number;
+    extraConversationPrice: string | null;
+    successFee: string | null;
+    lines: string;
+    buttonText: string;
+    interest: InterestType;
+    accent: string;
+    isPopular: boolean;
+    isFrom: boolean;
+}
+
+// Colombia: números del Plan Comercial (COP, hoja "Planes").
+const pricingDataCO: Record<'es' | 'en', PricingPlan[]> = {
+    es: [
+        {
+            name: 'Arranque',
+            description: 'Para negocios pequeños que hoy pierden clientes por no responder a tiempo.',
+            setupPrice: '1.900.000', price: '690.000', monthlyLimit: 400,
+            extraConversationPrice: '500', successFee: null, lines: '1 línea de WhatsApp',
+            buttonText: 'EMPEZAR CON ARRANQUE', interest: 'PILOT', accent: '#2DD4BF',
+            isPopular: false, isFrom: false,
+        },
+        {
+            name: 'Crecimiento',
+            description: 'Para agencias y operadores con tráfico constante que ya no dan abasto respondiendo a mano.',
+            setupPrice: '3.200.000', price: '1.290.000', monthlyLimit: 1200,
+            extraConversationPrice: '400', successFee: '1,5% sobre cada venta cerrada por el agente', lines: '2 líneas de WhatsApp',
+            buttonText: 'QUIERO CRECIMIENTO', interest: 'DIGITAL_EMPLOYEE', accent: '#22D3EE',
+            isPopular: true, isFrom: false,
+        },
+        {
+            name: 'Multisede',
+            description: 'Para operaciones con varias sedes o líneas que necesitan cubrir picos de temporada alta.',
+            setupPrice: '6.500.000', price: '2.900.000', monthlyLimit: 3500,
+            extraConversationPrice: '300', successFee: '1,2% sobre cada venta cerrada por el agente', lines: '6 líneas de WhatsApp',
+            buttonText: 'HABLAR DE MULTISEDE', interest: 'ENTERPRISE', accent: '#F59E0B',
+            isPopular: false, isFrom: true,
+        },
+    ],
+    en: [
+        {
+            name: 'Starter',
+            description: "For small businesses that are losing customers today by not responding in time.",
+            setupPrice: '1.900.000', price: '690.000', monthlyLimit: 400,
+            extraConversationPrice: '500', successFee: null, lines: '1 WhatsApp line',
+            buttonText: 'START WITH STARTER', interest: 'PILOT', accent: '#2DD4BF',
+            isPopular: false, isFrom: false,
+        },
+        {
+            name: 'Growth',
+            description: "For agencies and operators with steady traffic who can no longer keep up replying by hand.",
+            setupPrice: '3.200.000', price: '1.290.000', monthlyLimit: 1200,
+            extraConversationPrice: '400', successFee: '1.5% of every sale closed by the agent', lines: '2 WhatsApp lines',
+            buttonText: 'I WANT GROWTH', interest: 'DIGITAL_EMPLOYEE', accent: '#22D3EE',
+            isPopular: true, isFrom: false,
+        },
+        {
+            name: 'Multi-location',
+            description: "For operations with multiple locations or lines that need to cover high-season peaks.",
+            setupPrice: '6.500.000', price: '2.900.000', monthlyLimit: 3500,
+            extraConversationPrice: '300', successFee: '1.2% of every sale closed by the agent', lines: '6 WhatsApp lines',
+            buttonText: 'TALK MULTI-LOCATION', interest: 'ENTERPRISE', accent: '#F59E0B',
+            isPopular: false, isFrom: true,
+        },
+    ],
+};
+
+// Internacional (Panamá / charter en USD): números propios de la hoja
+// "Charter Panama" del modelo financiero — no una conversión de los de
+// Colombia. El ticket promedio de un charter en San Blas es más alto
+// (USD 3.600 – 23.100), por eso el precio es ~1,6x el equivalente
+// colombiano, no una conversión de FX. El excedente por conversación
+// adicional no está definido todavía para este mercado (pendiente de
+// confirmar), así que no se muestra.
+const pricingDataUSD: Record<'es' | 'en', PricingPlan[]> = {
+    es: [
+        {
+            name: 'Arranque',
+            description: 'Para operadores pequeños en Panamá y el Caribe que hoy pierden reservas por no responder a tiempo.',
+            setupPrice: '790', price: '349', monthlyLimit: 400,
+            extraConversationPrice: null, successFee: null, lines: '2 barcos / líneas incluidas',
+            buttonText: 'EMPEZAR CON ARRANQUE', interest: 'PILOT', accent: '#2DD4BF',
+            isPopular: false, isFrom: false,
+        },
+        {
+            name: 'Crecimiento',
+            description: 'Para operadores con flota activa y reservas constantes que ya no dan abasto respondiendo a mano.',
+            setupPrice: '1.290', price: '649', monthlyLimit: 1200,
+            extraConversationPrice: null, successFee: '5% sobre cada reserva cerrada por el agente', lines: '6 barcos / líneas incluidas',
+            buttonText: 'QUIERO CRECIMIENTO', interest: 'DIGITAL_EMPLOYEE', accent: '#22D3EE',
+            isPopular: true, isFrom: false,
+        },
+        {
+            name: 'Multiflota',
+            description: 'Para operadores con flotas grandes que necesitan cubrir toda la temporada alta sin perder una reserva.',
+            setupPrice: '2.490', price: '1.490', monthlyLimit: 3500,
+            extraConversationPrice: null, successFee: '4% sobre cada reserva cerrada por el agente', lines: '20 barcos / líneas incluidas',
+            buttonText: 'HABLAR DE MULTIFLOTA', interest: 'ENTERPRISE', accent: '#F59E0B',
+            isPopular: false, isFrom: false,
+        },
+    ],
+    en: [
+        {
+            name: 'Starter',
+            description: "For small operators in Panama and the Caribbean who are losing bookings today by not responding in time.",
+            setupPrice: '790', price: '349', monthlyLimit: 400,
+            extraConversationPrice: null, successFee: null, lines: '2 boats / lines included',
+            buttonText: 'START WITH STARTER', interest: 'PILOT', accent: '#2DD4BF',
+            isPopular: false, isFrom: false,
+        },
+        {
+            name: 'Growth',
+            description: "For operators with an active fleet and steady bookings who can no longer keep up replying by hand.",
+            setupPrice: '1.290', price: '649', monthlyLimit: 1200,
+            extraConversationPrice: null, successFee: '5% of every booking closed by the agent', lines: '6 boats / lines included',
+            buttonText: 'I WANT GROWTH', interest: 'DIGITAL_EMPLOYEE', accent: '#22D3EE',
+            isPopular: true, isFrom: false,
+        },
+        {
+            name: 'Multi-fleet',
+            description: "For operators with large fleets who need to cover all of high season without missing a booking.",
+            setupPrice: '2.490', price: '1.490', monthlyLimit: 3500,
+            extraConversationPrice: null, successFee: '4% of every booking closed by the agent', lines: '20 boats / lines included',
+            buttonText: 'TALK MULTI-FLEET', interest: 'ENTERPRISE', accent: '#F59E0B',
+            isPopular: false, isFrom: false,
+        },
+    ],
+};
+
+const uiText = {
+    es: {
+        tag: '// Precios',
+        titlePre: 'Tu plan,',
+        titleHighlight: 'a tu medida',
+        subtitle: 'Gestiona, automatiza y escala tu atención al cliente con una infraestructura de IA diseñada para las necesidades reales de tu empresa.',
+        billingOptions: [{ label: 'Anual', value: true }, { label: 'Mensual', value: false }],
+        discountBadge: '-15%',
+        marketOptions: [{ label: 'Colombia · COP', value: 'CO' as Market }, { label: 'Internacional · USD', value: 'INTL' as Market }],
+        marketHint: 'Detectamos tu mercado automáticamente. Cámbialo si no es correcto.',
+        perMonth: '/ mes',
+        implementationSuffix: 'de implementación',
+        oneTime: '(pago único)',
+        billedAnnually: 'Facturado anualmente · ahorra 15%',
+        upTo: (n: number) => `Hasta ${n.toLocaleString('es-CO')} conversaciones IA / mes`,
+        overage: (price: string) => `Excedente: ${price} por conversación adicional`,
+        successFeePrefix: 'Fee de éxito: ',
+        noSuccessFee: 'Sin fee de éxito',
+        bestOption: 'MEJOR OPCIÓN',
+        pilotNote: 'Piloto pagado de 30 días',
+        roadmapPre: '¿Qué más está en construcción?',
+        roadmapLink: 'Mira la hoja de ruta',
     },
-    {
-        name: 'Premium',
-        description: 'Construido para agencias, clínicas y negocios que escalan su atención en WhatsApp.',
-        price: '299',
-        features: [
-            'Todo lo del plan Piloto',
-            'Cotizaciones automáticas',
-            'Calificación de clientes (Lead Scoring)',
-            'Consulta de disponibilidad',
-            'Agenda de citas',
-            'Consulta del calendario',
-            'Cierre automático de ventas',
-            'Seguimiento automático a clientes',
-            'Recordatorios automáticos',
-            'Integración con CRM',
-            'Dashboard avanzado en tiempo real',
-            'WhatsApp, Instagram y Web',
-            'Soporte prioritario 24/7'
-        ],
-        buttonText: 'OBTENER EMPLEADO DIGITAL',
-        interest: 'DIGITAL_EMPLOYEE' as const,
-        accent: '#22D3EE',
-        isPopular: true,
+    en: {
+        tag: '// Pricing',
+        titlePre: 'Your plan,',
+        titleHighlight: 'tailored to you',
+        subtitle: 'Manage, automate and scale your customer support with an AI infrastructure designed for the real needs of your business.',
+        billingOptions: [{ label: 'Annual', value: true }, { label: 'Monthly', value: false }],
+        discountBadge: '-15%',
+        marketOptions: [{ label: 'Colombia · COP', value: 'CO' as Market }, { label: 'International · USD', value: 'INTL' as Market }],
+        marketHint: "We detect your market automatically. Switch it if it's not right.",
+        perMonth: '/ month',
+        implementationSuffix: 'implementation',
+        oneTime: '(one-time payment)',
+        billedAnnually: 'Billed annually · save 15%',
+        upTo: (n: number) => `Up to ${n.toLocaleString('en-US')} AI conversations / month`,
+        overage: (price: string) => `Overage: ${price} per additional conversation`,
+        successFeePrefix: 'Success fee: ',
+        noSuccessFee: 'No success fee',
+        bestOption: 'BEST VALUE',
+        pilotNote: '30-day paid pilot',
+        roadmapPre: "What else is in the works?",
+        roadmapLink: 'See the roadmap',
     },
-    {
-        name: 'Enterprise',
-        description: 'Diseñado para empresas que necesitan un empleado digital adaptado completamente a sus procesos internos.',
-        price: 'Cotización',
-        features: [
-            'Integraciones con sistemas existentes',
-            'ERP y APIs privadas',
-            'Dashboards exclusivos',
-            'KPIs personalizados',
-            'Automatizaciones a medida',
-            'Flujos comerciales específicos',
-            'Múltiples sedes',
-            'Múltiples empleados digitales',
-            'Soporte prioritario',
-            'Infraestructura dedicada',
-            'Desarrollo de nuevas funcionalidades',
-            'Múltiples agentes conectados',
-            'Acceso a API para integraciones',
-            'Permisos multicuenta',
-            'Asesor de cuenta dedicado'
-        ],
-        buttonText: 'CONTACTAR VENTAS',
-        interest: 'ENTERPRISE' as const,
-        accent: '#F59E0B',
-        isPopular: false,
+};
+
+// Heurística de mercado sin llamar a ningún servicio de geolocalización:
+// Colombia es el único país con zona horaria America/Bogota. No es
+// perfecta (viajeros, reloj mal configurado), por eso siempre queda un
+// selector manual al lado para corregirla.
+const detectMarket = (): Market => {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Bogota' ? 'CO' : 'INTL';
+    } catch {
+        return 'CO';
     }
-];
+};
 
-interface PricingProps { // o HeroProps
+interface PricingProps {
     onOpenModal: (interest: InterestType) => void;
 }
 
 export const Pricing = ({ onOpenModal }: PricingProps) => {
+    const { lang } = useLanguage();
     const [isYearly, setIsYearly] = useState(true);
+    const [market, setMarket] = useState<Market>(detectMarket);
+
+    const t = uiText[lang];
+    const commonFeatures = commonFeaturesByLang[lang];
+    const pricingPlans = (market === 'CO' ? pricingDataCO : pricingDataUSD)[lang];
+    const formatMoney = (value: string, isFrom?: boolean, lowercaseFrom?: boolean) => {
+        const fromWord = isFrom ? (lowercaseFrom ? (lang === 'es' ? 'desde ' : 'from ') : (lang === 'es' ? 'Desde ' : 'From ')) : '';
+        return market === 'CO' ? `${fromWord}COP ${value}` : `${fromWord}$${value} USD`;
+    };
 
     return (
         <section
@@ -128,7 +277,7 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                     transition={{ duration: 0.5 }}
                     className="inline-block text-xs font-semibold uppercase tracking-[0.28em] text-neon-cyan mb-5"
                 >
-                    // Precios
+                    {t.tag}
                 </motion.span>
                 <motion.h2
                     initial={{ opacity: 0, y: 24 }}
@@ -137,7 +286,7 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                     transition={{ duration: 0.65, delay: 0.05 }}
                     className="font-display text-4xl md:text-5xl xl:text-6xl font-bold text-ink tracking-tight mb-5 text-center"
                 >
-                    Tu plan, <span className="text-gradient">a tu medida</span>
+                    {t.titlePre} <span className="text-gradient">{t.titleHighlight}</span>
                 </motion.h2>
                 <motion.p
                     initial={{ opacity: 0, y: 20 }}
@@ -146,15 +295,12 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                     transition={{ duration: 0.6, delay: 0.15 }}
                     className="text-ink-tertiary text-center max-w-2xl mb-10 text-sm md:text-base"
                 >
-                    Gestiona, automatiza y escala tu atención al cliente con una infraestructura de IA diseñada para las necesidades reales de tu empresa.
+                    {t.subtitle}
                 </motion.p>
 
                 {/* Toggle Mensual / Anual */}
                 <div className="relative flex items-center rounded-full p-1 glass-panel">
-                    {[
-                        { label: 'Anual', value: true },
-                        { label: 'Mensual', value: false },
-                    ].map((option) => (
+                    {t.billingOptions.map((option) => (
                         <button
                             key={option.label}
                             onClick={() => setIsYearly(option.value)}
@@ -167,11 +313,31 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                             {option.label}
                             {option.value && (
                                 <span className={`ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isYearly ? 'bg-void/20 text-void' : 'bg-neon-cyan/15 text-neon-cyan'}`}>
-                                    -20%
+                                    {t.discountBadge}
                                 </span>
                             )}
                         </button>
                     ))}
+                </div>
+
+                {/* Selector de mercado / moneda */}
+                <div className="flex flex-col items-center gap-2 mt-6">
+                    <div className="relative flex items-center rounded-full p-1 glass-panel">
+                        {t.marketOptions.map((option) => (
+                            <button
+                                key={option.value}
+                                onClick={() => setMarket(option.value)}
+                                className={`relative z-10 px-5 py-2 rounded-full text-xs font-medium transition-all duration-300 cursor-pointer ${market === option.value ? 'text-void' : 'text-ink-muted hover:text-ink-secondary'}`}
+                                style={market === option.value ? {
+                                    background: 'linear-gradient(100deg, #22D3EE, #4F8CFF)',
+                                    boxShadow: '0 0 20px rgba(34,211,238,0.4)',
+                                } : undefined}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="text-ink-muted text-[11px]">{t.marketHint}</p>
                 </div>
             </div>
 
@@ -216,7 +382,7 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                                     boxShadow: `0 0 16px ${plan.accent}35`,
                                 }}
                             >
-                                MEJOR OPCIÓN
+                                {t.bestOption}
                             </div>
                         )}
 
@@ -227,28 +393,33 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                         </div>
 
                         {/* Precio */}
-                        <div className="relative z-10 mb-8">
-                            {plan.price !== 'Cotización' ? (
-                                <div className="flex items-baseline gap-2">
-                                    <span className="font-display text-5xl font-bold" style={{ color: plan.accent, textShadow: `0 0 30px ${plan.accent}50` }}>
-                                        ${plan.price}
-                                    </span>
-                                    <span className="text-ink-muted text-sm">/ mes</span>
-                                </div>
-                            ) : (
-                                <span className="font-display text-3xl font-bold" style={{ color: plan.accent, textShadow: `0 0 30px ${plan.accent}50` }}>
-                                    A medida
+                        <div className="relative z-10 mb-6">
+                            <div className="flex items-baseline gap-2 flex-wrap">
+                                <span className="font-display text-4xl font-bold" style={{ color: plan.accent, textShadow: `0 0 30px ${plan.accent}50` }}>
+                                    {formatMoney(plan.price, plan.isFrom)}
                                 </span>
-                            )}
-                            {plan.isPopular && isYearly && plan.price !== 'Cotización' && (
-                                <p className="text-xs font-medium mt-2" style={{ color: plan.accent }}>Facturado anualmente · ahorra 20%</p>
+                                <span className="text-ink-muted text-sm">{t.perMonth}</span>
+                            </div>
+                            <p className="text-ink-tertiary text-xs mt-2">
+                                + {formatMoney(plan.setupPrice, plan.isFrom, true)} {t.implementationSuffix} <span className="text-ink-muted">{t.oneTime}</span>
+                            </p>
+                            {plan.isPopular && isYearly && (
+                                <p className="text-xs font-medium mt-2" style={{ color: plan.accent }}>{t.billedAnnually}</p>
                             )}
                         </div>
 
+                        {/* Límite explícito de conversaciones */}
+                        <div
+                            className="relative z-10 mb-6 px-4 py-2.5 rounded-xl text-xs font-semibold text-center"
+                            style={{ background: `${plan.accent}12`, border: `1px solid ${plan.accent}30`, color: plan.accent }}
+                        >
+                            {t.upTo(plan.monthlyLimit)}
+                        </div>
+
                         {/* Lista de Features */}
-                        <div className="relative z-10 flex-1 mb-8">
+                        <div className="relative z-10 flex-1 mb-6">
                             <ul className="space-y-3 text-sm text-ink-secondary">
-                                {plan.features.map((feature, i) => (
+                                {commonFeatures.map((feature, i) => (
                                     <li key={i} className="flex items-start gap-3">
                                         <span
                                             className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
@@ -261,6 +432,20 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                                         <span>{feature}</span>
                                     </li>
                                 ))}
+                                <li className="flex items-start gap-3 text-ink-tertiary">
+                                    <span className="w-5 shrink-0" />
+                                    <span>{plan.lines}</span>
+                                </li>
+                                {plan.extraConversationPrice && (
+                                    <li className="flex items-start gap-3 text-ink-tertiary">
+                                        <span className="w-5 shrink-0" />
+                                        <span>{t.overage(formatMoney(plan.extraConversationPrice))}</span>
+                                    </li>
+                                )}
+                                <li className="flex items-start gap-3 text-ink-tertiary">
+                                    <span className="w-5 shrink-0" />
+                                    <span>{plan.successFee ? `${t.successFeePrefix}${plan.successFee}` : t.noSuccessFee}</span>
+                                </li>
                             </ul>
                         </div>
 
@@ -288,13 +473,16 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                                 <span className="relative z-10">{plan.buttonText}</span>
                             </button>
 
-                            {plan.price !== 'Cotización' && (
-                                <p className="text-center text-xs text-ink-muted mt-4">7 días de prueba gratis</p>
-                            )}
+                            <p className="text-center text-xs text-ink-muted mt-4">{t.pilotNote}</p>
                         </div>
                     </motion.div>
                 ))}
             </div>
+
+            <p className="text-center text-ink-muted text-xs mt-10 relative z-10">
+                {t.roadmapPre}{' '}
+                <a href="#hoja-de-ruta" className="text-neon-cyan hover:underline">{t.roadmapLink}</a>
+            </p>
         </section>
     );
 };

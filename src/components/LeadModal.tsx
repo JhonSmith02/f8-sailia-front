@@ -1,7 +1,87 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
 export type InterestType = 'DEMO' | 'PILOT' | 'DIGITAL_EMPLOYEE' | 'ENTERPRISE';
+
+const content = {
+    es: {
+        titlePre: 'Da el siguiente',
+        titleHighlight: 'paso',
+        subtitle: 'Déjanos tus datos y un especialista diseñará la estrategia de tus empleados digitales.',
+        successTitle: '¡Solicitud recibida!',
+        successBody: 'Revisa tu bandeja de entrada. Te contactaremos muy pronto.',
+        interestLabel: 'Interés principal',
+        interestOptions: [
+            { value: 'DEMO', label: 'Solicitar Demo' },
+            { value: 'PILOT', label: 'Empezar Piloto' },
+            { value: 'DIGITAL_EMPLOYEE', label: 'Obtener Empleado Digital' },
+            { value: 'ENTERPRISE', label: 'Plan Enterprise' },
+        ],
+        nameLabel: 'Nombre completo',
+        namePlaceholder: 'Tu nombre',
+        companyLabel: 'Empresa',
+        companyPlaceholder: 'Nombre de tu empresa',
+        emailLabel: 'Email corporativo',
+        emailPlaceholder: 'tu@empresa.com',
+        phoneLabel: 'WhatsApp / Teléfono',
+        phonePlaceholder: '+57 300 000 0000',
+        sectorLabel: 'Sector',
+        sectorPlaceholder: 'Ej: Turismo, Salud, Inmobiliaria...',
+        teamSizeLabel: 'Tamaño del equipo',
+        teamSizeOptions: [
+            { value: '', label: 'Selecciona una opción' },
+            { value: '1-10', label: '1 - 10 empleados' },
+            { value: '11-50', label: '11 - 50 empleados' },
+            { value: '51-200', label: '51 - 200 empleados' },
+            { value: '201+', label: 'Más de 200 empleados' },
+        ],
+        messageLabel: 'Mensaje (Opcional)',
+        messagePlaceholder: '¿Qué proceso te gustaría automatizar?',
+        privacyConsent: 'Acepto las políticas de privacidad y consiento el tratamiento de mis datos para ser contactado.',
+        errorMessage: 'Ocurrió un error al enviar tu solicitud. Intenta de nuevo.',
+        sending: 'Enviando...',
+        submit: 'Enviar solicitud',
+    },
+    en: {
+        titlePre: 'Take the next',
+        titleHighlight: 'step',
+        subtitle: 'Leave us your details and a specialist will design the strategy for your digital employees.',
+        successTitle: 'Request received!',
+        successBody: "Check your inbox. We'll be in touch very soon.",
+        interestLabel: 'Main interest',
+        interestOptions: [
+            { value: 'DEMO', label: 'Request Demo' },
+            { value: 'PILOT', label: 'Start Pilot' },
+            { value: 'DIGITAL_EMPLOYEE', label: 'Get Digital Employee' },
+            { value: 'ENTERPRISE', label: 'Enterprise Plan' },
+        ],
+        nameLabel: 'Full name',
+        namePlaceholder: 'Your name',
+        companyLabel: 'Company',
+        companyPlaceholder: 'Your company name',
+        emailLabel: 'Work email',
+        emailPlaceholder: 'you@company.com',
+        phoneLabel: 'WhatsApp / Phone',
+        phonePlaceholder: '+1 555 000 0000',
+        sectorLabel: 'Sector',
+        sectorPlaceholder: 'E.g.: Tourism, Health, Real Estate...',
+        teamSizeLabel: 'Team size',
+        teamSizeOptions: [
+            { value: '', label: 'Select an option' },
+            { value: '1-10', label: '1 - 10 employees' },
+            { value: '11-50', label: '11 - 50 employees' },
+            { value: '51-200', label: '51 - 200 employees' },
+            { value: '201+', label: 'More than 200 employees' },
+        ],
+        messageLabel: 'Message (Optional)',
+        messagePlaceholder: 'What process would you like to automate?',
+        privacyConsent: 'I accept the privacy policy and consent to the processing of my data to be contacted.',
+        errorMessage: 'There was an error sending your request. Please try again.',
+        sending: 'Sending...',
+        submit: 'Send request',
+    },
+};
 
 interface LeadModalProps {
     isOpen: boolean;
@@ -10,7 +90,17 @@ interface LeadModalProps {
 }
 
 export const LeadModal = ({ isOpen, onClose, defaultInterest = 'DEMO' }: LeadModalProps) => {
+    const { lang } = useLanguage();
+    const t = content[lang];
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+    /* Bloquea el scroll de la landing mientras el modal está abierto */
+    useEffect(() => {
+        if (!isOpen) return;
+        const original = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = original; };
+    }, [isOpen]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -80,10 +170,10 @@ export const LeadModal = ({ isOpen, onClose, defaultInterest = 'DEMO' }: LeadMod
 
                         <div className="relative z-10">
                             <h2 className="font-display text-3xl font-bold tracking-tight mb-2">
-                                Da el siguiente <span className="text-gradient">paso</span>
+                                {t.titlePre} <span className="text-gradient">{t.titleHighlight}</span>
                             </h2>
                             <p className="text-ink-tertiary text-sm mb-8">
-                                Déjanos tus datos y un especialista diseñará la estrategia de tus empleados digitales.
+                                {t.subtitle}
                             </p>
 
                             {status === 'success' ? (
@@ -91,8 +181,8 @@ export const LeadModal = ({ isOpen, onClose, defaultInterest = 'DEMO' }: LeadMod
                                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-neon-cyan/20 flex items-center justify-center border border-neon-cyan">
                                         <svg className="w-8 h-8 text-neon-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                                     </div>
-                                    <h3 className="text-xl font-bold text-white mb-2">¡Solicitud recibida!</h3>
-                                    <p className="text-ink-secondary">Revisa tu bandeja de entrada. Te contactaremos muy pronto.</p>
+                                    <h3 className="text-xl font-bold text-white mb-2">{t.successTitle}</h3>
+                                    <p className="text-ink-secondary">{t.successBody}</p>
                                 </motion.div>
                             ) : (
                                 <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -107,65 +197,62 @@ export const LeadModal = ({ isOpen, onClose, defaultInterest = 'DEMO' }: LeadMod
                                     />
 
                                     <div className="flex flex-col gap-2 sm:col-span-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Interés principal</label>
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.interestLabel}</label>
                                         <select name="interest" defaultValue={defaultInterest} className="input-neon rounded-xl px-4 py-3.5 text-sm appearance-none">
-                                            <option value="DEMO">Solicitar Demo</option>
-                                            <option value="PILOT">Empezar Piloto</option>
-                                            <option value="DIGITAL_EMPLOYEE">Obtener Empleado Digital</option>
-                                            <option value="ENTERPRISE">Plan Enterprise</option>
+                                            {t.interestOptions.map((option) => (
+                                                <option key={option.value} value={option.value}>{option.label}</option>
+                                            ))}
                                         </select>
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Nombre completo</label>
-                                        <input name="name" required placeholder="Tu nombre" className="input-neon rounded-xl px-4 py-3.5 text-sm" />
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.nameLabel}</label>
+                                        <input name="name" required placeholder={t.namePlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm" />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Empresa</label>
-                                        <input name="company" required placeholder="Nombre de tu empresa" className="input-neon rounded-xl px-4 py-3.5 text-sm" />
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.companyLabel}</label>
+                                        <input name="company" required placeholder={t.companyPlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm" />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Email corporativo</label>
-                                        <input name="email" type="email" required placeholder="tu@empresa.com" className="input-neon rounded-xl px-4 py-3.5 text-sm" />
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.emailLabel}</label>
+                                        <input name="email" type="email" required placeholder={t.emailPlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm" />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">WhatsApp / Teléfono</label>
-                                        <input name="phone" required placeholder="+57 300 000 0000" className="input-neon rounded-xl px-4 py-3.5 text-sm" />
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.phoneLabel}</label>
+                                        <input name="phone" required placeholder={t.phonePlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm" />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Sector</label>
-                                        <input name="sector" required placeholder="Ej: Turismo, Salud, Inmobiliaria..." className="input-neon rounded-xl px-4 py-3.5 text-sm" />
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.sectorLabel}</label>
+                                        <input name="sector" required placeholder={t.sectorPlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm" />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Tamaño del equipo</label>
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.teamSizeLabel}</label>
                                         <select name="teamSize" className="input-neon rounded-xl px-4 py-3.5 text-sm appearance-none">
-                                            <option value="">Selecciona una opción</option>
-                                            <option value="1-10">1 - 10 empleados</option>
-                                            <option value="11-50">11 - 50 empleados</option>
-                                            <option value="51-200">51 - 200 empleados</option>
-                                            <option value="201+">Más de 200 empleados</option>
+                                            {t.teamSizeOptions.map((option) => (
+                                                <option key={option.value} value={option.value}>{option.label}</option>
+                                            ))}
                                         </select>
                                     </div>
 
                                     <div className="flex flex-col gap-2 sm:col-span-2">
-                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">Mensaje (Opcional)</label>
-                                        <textarea name="message" rows={3} placeholder="¿Qué proceso te gustaría automatizar?" className="input-neon rounded-xl px-4 py-3.5 text-sm resize-none"></textarea>
+                                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary ml-1">{t.messageLabel}</label>
+                                        <textarea name="message" rows={3} placeholder={t.messagePlaceholder} className="input-neon rounded-xl px-4 py-3.5 text-sm resize-none"></textarea>
                                     </div>
 
                                     <label className="flex items-start gap-3 ml-1 sm:col-span-2 cursor-pointer group w-fit mt-2">
                                         <input name="privacyConsent" type="checkbox" required className="checkbox-neon mt-0.5" />
                                         <span className="text-xs text-ink-tertiary group-hover:text-ink-secondary transition-colors max-w-lg">
-                                            Acepto las políticas de privacidad y consiento el tratamiento de mis datos para ser contactado.
+                                            {t.privacyConsent}
                                         </span>
                                     </label>
 
                                     {status === 'error' && (
-                                        <p className="text-red-400 text-sm sm:col-span-2">Ocurrió un error al enviar tu solicitud. Intenta de nuevo.</p>
+                                        <p className="text-red-400 text-sm sm:col-span-2">{t.errorMessage}</p>
                                     )}
 
                                     <button
@@ -176,7 +263,7 @@ export const LeadModal = ({ isOpen, onClose, defaultInterest = 'DEMO' }: LeadMod
                                     >
                                         <span className="glass-shimmer" />
                                         <span className="relative z-10 flex items-center justify-center gap-2 text-sm font-bold tracking-wide text-white">
-                                            {status === 'loading' ? 'Enviando...' : 'Enviar solicitud'}
+                                            {status === 'loading' ? t.sending : t.submit}
                                         </span>
                                     </button>
                                 </form>

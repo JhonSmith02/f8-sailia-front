@@ -2,20 +2,67 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
+import { useLanguage } from '../context/LanguageContext';
 
-interface NavbarProps { // o FooterProps
+const content = {
+    es: {
+        links: [
+            { label: 'Soluciones', href: '#soluciones' },
+            { label: 'Integraciones', href: '#integraciones' },
+            { label: 'Precios', href: '#precios' },
+            { label: 'Hoja de ruta', href: '#hoja-de-ruta' },
+        ],
+        login: 'Iniciar Sesión',
+        cta: 'Solicitar Demo',
+        menuAria: 'Menú',
+    },
+    en: {
+        links: [
+            { label: 'Solutions', href: '#soluciones' },
+            { label: 'Integrations', href: '#integraciones' },
+            { label: 'Pricing', href: '#precios' },
+            { label: 'Roadmap', href: '#hoja-de-ruta' },
+        ],
+        login: 'Log In',
+        cta: 'Request Demo',
+        menuAria: 'Menu',
+    },
+};
+
+interface NavbarProps {
     onOpenModal: () => void;
 }
 
 export const Navbar = ({ onOpenModal }: NavbarProps) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const { lang, setLang } = useLanguage();
+    const t = content[lang];
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 20);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    const LanguageToggle = ({ className = '' }: { className?: string }) => (
+        <div className={`relative flex items-center rounded-full p-0.5 glass-panel ${className}`}>
+            {(['es', 'en'] as const).map((option) => (
+                <button
+                    key={option}
+                    type="button"
+                    onClick={() => setLang(option)}
+                    className={`relative z-10 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all duration-300 cursor-pointer ${lang === option ? 'text-void' : 'text-ink-muted hover:text-ink-secondary'}`}
+                    style={lang === option ? {
+                        background: 'linear-gradient(100deg, #22D3EE, #4F8CFF)',
+                        boxShadow: '0 0 12px rgba(34,211,238,0.4)',
+                    } : undefined}
+                >
+                    {option}
+                </button>
+            ))}
+        </div>
+    );
 
     return (
         <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-5 px-4 pointer-events-none">
@@ -52,11 +99,7 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
 
                 {/* ENLACES DESKTOP */}
                 <div className="hidden md:flex items-center gap-8 text-sm font-medium text-ink-tertiary relative z-10">
-                    {[
-                        { label: 'Soluciones', href: '#soluciones' },
-                        { label: 'Integraciones', href: '#integraciones' },
-                        { label: 'Precios', href: '#precios' },
-                    ].map((link) => (
+                    {t.links.map((link) => (
                         <a
                             key={link.href}
                             href={link.href}
@@ -68,13 +111,14 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
                     ))}
                 </div>
 
-                {/* CTA + LOGIN */}
-                <div className="hidden sm:flex items-center gap-7 z-10">
+                {/* CTA + LOGIN + IDIOMA */}
+                <div className="hidden sm:flex items-center gap-5 z-10">
+                    <LanguageToggle />
                     <Link
                         to="/login"
                         className="text-sm font-medium text-ink-secondary hover:text-neon-cyan transition-colors duration-300"
                     >
-                        Iniciar Sesión
+                        {t.login}
                     </Link>
                     <button
                         type="button"
@@ -92,7 +136,7 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
                         />
                         <div className="relative flex items-center justify-center bg-void group-hover:bg-transparent transition-all duration-400 rounded-full px-5 py-2 m-[1.5px]">
                             <span className="text-sm font-semibold text-ink group-hover:text-white tracking-wide transition-colors duration-300">
-                                Solicitar Demo
+                                {t.cta}
                             </span>
                         </div>
                     </button>
@@ -102,7 +146,7 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
                 <button
                     onClick={() => setMenuOpen(!menuOpen)}
                     className="md:hidden relative z-10 flex flex-col gap-1.5 p-2 cursor-pointer"
-                    aria-label="Menú"
+                    aria-label={t.menuAria}
                 >
                     <span className={`w-5 h-0.5 bg-ink rounded-full transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
                     <span className={`w-5 h-0.5 bg-ink rounded-full transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
@@ -120,17 +164,27 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
                             className="absolute top-full mt-3 left-0 right-0 mx-2 glass-panel-strong rounded-3xl p-6 flex flex-col gap-5 md:hidden overflow-hidden"
                         >
                             <span className="neon-edge rounded-3xl" />
-                            <a href="#soluciones" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Soluciones</a>
-                            <a href="#integraciones" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Integraciones</a>
-                            <a href="#precios" onClick={() => setMenuOpen(false)} className="text-ink-secondary hover:text-ink font-medium transition-colors">Precios</a>
+                            {t.links.map((link) => (
+                                <a
+                                    key={link.href}
+                                    href={link.href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className="text-ink-secondary hover:text-ink font-medium transition-colors"
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
                             <div className="h-px w-full my-1" style={{ background: 'linear-gradient(90deg, transparent, rgba(148,178,255,0.25), transparent)' }} />
-                            <Link
-                                to="/login"
-                                onClick={() => setMenuOpen(false)}
-                                className="text-neon-cyan font-medium transition-colors text-left"
-                            >
-                                Iniciar Sesión
-                            </Link>
+                            <div className="flex items-center justify-between">
+                                <Link
+                                    to="/login"
+                                    onClick={() => setMenuOpen(false)}
+                                    className="text-neon-cyan font-medium transition-colors text-left"
+                                >
+                                    {t.login}
+                                </Link>
+                                <LanguageToggle />
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => {
@@ -142,7 +196,7 @@ export const Navbar = ({ onOpenModal }: NavbarProps) => {
                                 <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 120%)' }} />
                                 <span className="glass-shimmer" />
                                 <div className="relative flex items-center justify-center rounded-full px-5 py-2.5">
-                                    <span className="text-sm font-semibold text-white tracking-wide">Solicitar Demo</span>
+                                    <span className="text-sm font-semibold text-white tracking-wide">{t.cta}</span>
                                 </div>
                             </button>
                         </motion.div>
