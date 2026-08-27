@@ -5,6 +5,8 @@ import { Navbar } from '../components/Navbar';
 import { ValueProps } from '../sections/ValueProps';
 import { Pricing } from '../sections/Pricing';
 import { Footer } from '../sections/Footer';
+import { LeadModal } from '../components/LeadModal';
+import type { InterestType } from '../components/LeadModal';
 
 /* Barra de progreso de scroll con energía neón */
 function ScrollProgress() {
@@ -47,6 +49,14 @@ export const LandingPage = () => {
     const cursorRef = useRef<HTMLDivElement>(null);
     const location = useLocation();
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalInterest, setModalInterest] = useState<InterestType>('DEMO');
+
+    const openLeadModal = (interest: InterestType) => {
+        setModalInterest(interest);
+        setIsModalOpen(true);
+    };
+
     /* Cursor glow que sigue al mouse */
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
@@ -73,6 +83,12 @@ export const LandingPage = () => {
             <div ref={cursorRef} className="cursor-glow hidden md:block" />
 
             <ScrollProgress />
+
+            <LeadModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                defaultInterest={modalInterest}
+            />
 
             <main className="relative min-h-screen overflow-x-hidden bg-void text-ink font-sans antialiased">
 
@@ -134,11 +150,11 @@ export const LandingPage = () => {
 
                 {/* Contenido — sobre el fondo */}
                 <div className="relative" style={{ zIndex: 1 }}>
-                    <Navbar />
-                    <Hero />
+                    <Navbar onOpenModal={() => openLeadModal('DEMO')} />
+                    <Hero onOpenModal={() => openLeadModal('DIGITAL_EMPLOYEE')} />
                     <ValueProps />
-                    <Pricing />
-                    <Footer />
+                    <Pricing onOpenModal={openLeadModal} />
+                    <Footer onOpenModal={() => openLeadModal('DEMO')} />
                 </div>
             </main>
         </>

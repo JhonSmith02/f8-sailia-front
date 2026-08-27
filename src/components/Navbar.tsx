@@ -3,7 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
 
-export const Navbar = () => {
+interface NavbarProps { // o FooterProps
+    onOpenModal: () => void;
+}
+
+export const Navbar = ({ onOpenModal }: NavbarProps) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -72,7 +76,11 @@ export const Navbar = () => {
                     >
                         Iniciar Sesión
                     </Link>
-                    <button className="relative group cursor-pointer pointer-events-auto">
+                    <button
+                        type="button"
+                        onClick={onOpenModal}
+                        className="relative group cursor-pointer pointer-events-auto"
+                    >
                         {/* Glow exterior */}
                         <div
                             className="absolute -inset-1 rounded-full opacity-60 group-hover:opacity-100 blur-md transition-all duration-400"
@@ -123,7 +131,14 @@ export const Navbar = () => {
                             >
                                 Iniciar Sesión
                             </Link>
-                            <button className="relative group cursor-pointer mt-1 overflow-hidden rounded-full">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMenuOpen(false);
+                                    onOpenModal();
+                                }}
+                                className="relative group cursor-pointer mt-1 overflow-hidden rounded-full"
+                            >
                                 <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 120%)' }} />
                                 <span className="glass-shimmer" />
                                 <div className="relative flex items-center justify-center rounded-full px-5 py-2.5">

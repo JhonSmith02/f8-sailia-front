@@ -2,7 +2,11 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import logoSailia from '../assets/image.svg';
 
-export const Footer = () => {
+interface FooterProps { // o FooterProps
+    onOpenModal: () => void;
+}
+
+export const Footer = ({ onOpenModal }: FooterProps) => {
     return (
         <footer className="relative w-full pt-24 pb-10 px-4 md:px-8 overflow-hidden">
 
@@ -59,6 +63,8 @@ export const Footer = () => {
                         </p>
                         <div className="flex flex-col sm:flex-row items-center gap-4">
                             <button
+                                type="button"
+                                onClick={onOpenModal}
                                 className="group relative font-semibold px-9 py-4 rounded-full overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97]"
                                 style={{
                                     background: 'linear-gradient(100deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 130%)',

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import type { InterestType } from '../components/LeadModal';
 
 const pricingPlans = [
     {
@@ -21,6 +22,7 @@ const pricingPlans = [
             'Actualización periódica de la información'
         ],
         buttonText: 'EMPEZAR PILOTO',
+        interest: 'PILOT' as const,
         accent: '#2DD4BF',
         isPopular: false,
     },
@@ -44,6 +46,7 @@ const pricingPlans = [
             'Soporte prioritario 24/7'
         ],
         buttonText: 'OBTENER EMPLEADO DIGITAL',
+        interest: 'DIGITAL_EMPLOYEE' as const,
         accent: '#22D3EE',
         isPopular: true,
     },
@@ -69,12 +72,17 @@ const pricingPlans = [
             'Asesor de cuenta dedicado'
         ],
         buttonText: 'CONTACTAR VENTAS',
+        interest: 'ENTERPRISE' as const,
         accent: '#F59E0B',
         isPopular: false,
     }
 ];
 
-export const Pricing = () => {
+interface PricingProps { // o HeroProps
+    onOpenModal: (interest: InterestType) => void;
+}
+
+export const Pricing = ({ onOpenModal }: PricingProps) => {
     const [isYearly, setIsYearly] = useState(true);
 
     return (
@@ -259,6 +267,8 @@ export const Pricing = () => {
                         {/* Botón */}
                         <div className="relative z-10 mt-auto pt-6" style={{ borderTop: '1px solid rgba(148,178,255,0.12)' }}>
                             <button
+                                type="button"
+                                onClick={() => onOpenModal(plan.interest)}
                                 className="group relative w-full py-3.5 rounded-xl font-bold text-sm tracking-wide overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
                                 style={
                                     plan.isPopular

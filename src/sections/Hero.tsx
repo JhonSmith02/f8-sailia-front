@@ -4,6 +4,10 @@ import type { Message } from '../types';
 
 type Platform = 'whatsapp' | 'instagram';
 
+interface HeroProps {
+    onOpenModal: () => void;
+}
+
 const scenarios: {
     id: string;
     businessName: string;
@@ -73,7 +77,7 @@ const DoubleCheck = ({ color = '#53BDEB' }: { color?: string }) => (
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export const Hero = () => {
+export const Hero = ({ onOpenModal }: HeroProps) => {
     const [currentScenarioIndex, setCurrentScenarioIndex] = useState(0);
     const [visibleMessages, setVisibleMessages] = useState<Message[]>([]);
     const [isTyping, setIsTyping] = useState(false);
@@ -443,6 +447,7 @@ export const Hero = () => {
                                 background: 'linear-gradient(100deg, #1E5FBF 0%, #22D3EE 60%, #8B5CF6 130%)',
                                 boxShadow: '0 0 36px rgba(34,211,238,0.35), 0 10px 30px rgba(2,3,10,0.6)',
                             }}
+                            onClick={onOpenModal}
                         >
                             <span className="glass-shimmer" />
                             <span className="relative z-10 flex items-center justify-center gap-2.5 text-white text-base">
