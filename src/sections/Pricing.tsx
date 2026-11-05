@@ -178,6 +178,7 @@ const uiText = {
         noSuccessFee: 'Sin fee de éxito',
         bestOption: 'MEJOR OPCIÓN',
         pilotNote: 'Piloto pagado de 30 días',
+        metaNote: 'Las tarifas de WhatsApp van aparte: el número y la cuenta de WhatsApp Business son tuyos, y Meta te cobra directamente cada respuesta según el país de tu cliente. Nuestro precio no las incluye.',
         roadmapPre: '¿Qué más está en construcción?',
         roadmapLink: 'Mira la hoja de ruta',
     },
@@ -200,6 +201,7 @@ const uiText = {
         noSuccessFee: 'No success fee',
         bestOption: 'BEST VALUE',
         pilotNote: '30-day paid pilot',
+        metaNote: "WhatsApp fees are separate: the number and the WhatsApp Business account are yours, and Meta bills you directly for each reply based on your customer's country. Our price doesn't include them.",
         roadmapPre: "What else is in the works?",
         roadmapLink: 'See the roadmap',
     },
@@ -479,7 +481,9 @@ export const Pricing = ({ onOpenModal }: PricingProps) => {
                 ))}
             </div>
 
-            <p className="text-center text-ink-muted text-xs mt-10 relative z-10">
+            <p className="text-center text-ink-muted text-xs mt-10 max-w-2xl mx-auto relative z-10">{t.metaNote}</p>
+
+            <p className="text-center text-ink-muted text-xs mt-4 relative z-10">
                 {t.roadmapPre}{' '}
                 <a href="#hoja-de-ruta" className="text-neon-cyan hover:underline">{t.roadmapLink}</a>
             </p>

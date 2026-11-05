@@ -17,7 +17,8 @@ Entorno: **solo variables con prefijo `VITE_`** llegan al bundle, y quedan expue
 
 ## 1. Reglas de estado
 
-- **No hay ni debe introducirse un store global** (nada de Redux/Zustand/Context de aplicación) sin que el usuario lo pida. El sitio es una landing; `useState` local es suficiente y es el patrón vigente.
+- **No hay ni debe introducirse un store global** (nada de Redux/Zustand) sin que el usuario lo pida. El sitio es una landing; `useState` local es suficiente y es el patrón vigente.
+- **La única excepción es el idioma**: `src/context/LanguageContext.tsx` (`LanguageProvider` en `App.tsx`, hook `useLanguage()`). Guarda `'es' | 'en'` en `localStorage` con `try/catch` y cae a `navigator.language`. Todo texto visible se declara por idioma en constantes del módulo (`Record<'es' | 'en', …>`) y se elige con `useLanguage()`; no se meten otros estados en ese contexto.
 - **El estado se eleva al ancestro común y baja como callbacks.** `LandingPage` es la única dueña del estado del modal de leads (`isModalOpen`, `modalInterest`) y expone `openLeadModal(interest)`. Las secciones lo reciben como prop `onOpenModal` y **no conocen al modal**:
   - `Navbar` / `Footer`: `onOpenModal: () => void` (interés fijo `DEMO`).
   - `Hero`: `onOpenModal: () => void` (interés `DIGITAL_EMPLOYEE`).
@@ -37,8 +38,9 @@ src/
   App.tsx                  BrowserRouter + Routes  (export default)
   index.css                design tokens + keyframes + utilidades  ← ÚNICO archivo CSS
   pages/                   una ruta = un archivo  (LandingPage, LoginPage)
-  sections/                bloques de página de pantalla completa  (Hero, ValueProps, Pricing, Footer)
+  sections/                bloques de página de pantalla completa  (Hero, ValueProps, Pricing, Roadmap, Footer)
   components/              piezas reutilizables/transversales  (Navbar, LeadModal)
+  context/                 LanguageContext (único contexto permitido: idioma)
   types/                   interfaces compartidas
   assets/                  imágenes y svg importados por módulo
 ```
@@ -59,7 +61,9 @@ El contenido de precios no es decoración: es el contrato con el que se factura.
 - **La moneda depende del mercado**, no del gusto: `COP` para Colombia, `USD` para Panamá y charter internacional. Si conviven ambos, se selecciona por mercado; no se muestra una conversión calculada en el cliente.
 - **Cada tarjeta de plan declara tres cosas obligatorias**: el precio de la suscripción, el precio de la implementación (visible, no en letra pequeña) y el **límite de conversaciones IA al mes**. Un plan sin límite explícito no se puede facturar.
 - **Nunca se anuncia "ilimitado".** La unidad medida es la conversación gestionada (definición en el `CLAUDE.md` de la raíz).
-- Los datos de los planes viven en la constante `pricingPlans` a nivel de módulo, fuera del componente — es el patrón vigente y la regla general de la sección 1.
+- **Las tarifas de WhatsApp (Meta) van aparte y se dice.** Desde el 1-oct-2026 Meta cobra cada respuesta del agente directo a la cuenta de WhatsApp del cliente. Toda sección de precios muestra, en ambos idiomas y visible junto a los planes, que el precio no incluye las tarifas de Meta y que el cliente las paga directo según el país de sus clientes. Nunca se escribe "WhatsApp incluido" ni se sugiere que el plan cubre esos cargos.
+- **"Líneas" significa números de WhatsApp.** No se mezcla con barcos, sedes o recursos: Meta da 1.000 respuestas gratis por número al mes, así que el número de líneas cambia el costo del cliente.
+- Los datos de los planes viven en constantes a nivel de módulo (`pricingDataCO`, `pricingDataUSD`, `commonFeaturesByLang`), fuera del componente — es el patrón vigente y la regla general de la sección 1.
 - El tipo `InterestType` de `LeadModal.tsx` sigue espejando el enum `LeadInterest` de Prisma. **Si se renombra un plan en la UI, el enum del esquema no cambia solo**: renombrar en el front-end sin migrar el enum rompe `POST /leads` con 400.
 - El texto de prueba/piloto debe corresponder a lo que la operación puede sostener. Montar un tenant nuevo es trabajo manual de horas: no ofrezcas una ventana de prueba más corta que el tiempo real de implementación.
 
@@ -127,4 +131,4 @@ Reglas al añadir o modificar una llamada:
 - `tsconfig.app.json` activa `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` y `erasableSyntaxOnly`. Por `verbatimModuleSyntax`, **los imports de tipos requieren `import type`** (`import type { Message } from '../types'`).
 - ESLint plano con `react-hooks` y `react-refresh`. No hay Prettier configurado: respeta el formato del archivo que estés editando (indentación de 4 espacios en `src/`).
 - `src/types/index.ts` y `src/types/mensajes.ts` contienen **la misma interfaz `Message` duplicada**; el código importa desde `../types`. Si necesitas tocarla, consolida en `index.ts` en lugar de editar ambas.
-- Los textos de UI están en español. Mantén el idioma y el tono de marca ("empleado digital", "Tu mejor vendedor no duerme").
+- Los textos de UI existen en español e inglés; todo texto nuevo se escribe en los dos. Mantén el tono de marca ("empleado digital", "Tu mejor vendedor no duerme" / "Your best salesperson never sleeps").
